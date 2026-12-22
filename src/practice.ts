@@ -4,6 +4,7 @@ import { recurringReviews } from './fluency.ts'
 import type { RepSummary } from './catalog-index.ts'
 import { starterHash } from './starter-hash.ts'
 import { repLevel } from './rep-levels.ts'
+import { repSummaryById } from './rep-index.ts'
 import { foundationRepIds, repIndex as reps } from './catalog-index.ts'
 import { getAllJourneys } from './learning.ts'
 import type { LearnerStart } from './learning.ts'
@@ -18,8 +19,8 @@ const delay = 3 * DAY_MS
 /** `code` is undefined while the starter has not loaded yet; that counts as unchanged. */
 type DraftAttempt = Omit<PortableAttempt, 'code'> & { code?: string }
 export function attemptStatus(repId: string, attempt?: DraftAttempt) {
-  const rep = reps.find(item => item.id === repId)
   if (attempt?.completedAt) return 'Completed'
+  const rep = repSummaryById.get(repId)
   if (
     attempt &&
     rep &&
@@ -53,7 +54,7 @@ export function nextRepInPath(pathId: string, repId: string, completed: (id: str
   const repIds: string[] = [...new Set(path?.stages.flatMap(stage => stage.repIds) ?? [])]
   const index = repIds.indexOf(repId)
   if (index < 0) return undefined
-  return repIds.slice(index + 1).find(id => reps.some(rep => rep.id === id) && !completed(id))
+  return repIds.slice(index + 1).find(id => repSummaryById.has(id) && !completed(id))
 }
 
 export function getPracticePlan(
@@ -68,7 +69,7 @@ export function getPracticePlan(
   const progress = getAllJourneys(history, now)
   const latest = new Map<string, PortableRecord>()
   for (const record of history) {
-    if (!reps.some(rep => rep.id === record.repId) || !isDateString(record.completedAt)) continue
+    if (!repSummaryById.has(record.repId) || !isDateString(record.completedAt)) continue
     const previous = latest.get(record.repId)
     if (!previous || Date.parse(record.completedAt) > Date.parse(previous.completedAt)) latest.set(record.repId, record)
   }
