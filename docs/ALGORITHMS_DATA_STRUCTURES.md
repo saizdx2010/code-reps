@@ -32,6 +32,8 @@ Backtracking still has a single rep. Add independent and recall applications for
 
 ## Verification limits
 
+Cost predictions compare a learner's choice with authored worst-case costs. They do not inspect or time the learner's code, are not saved, and do not establish that the learner can analyze complexity independently.
+
 Reference and regression tests validate authored behavior and important mistakes. Content validation checks coverage and links. Browser tests exercise discovery and a new rep through the existing editor/worker loop. These checks do not establish learner comprehension, retention effectiveness, assistive-technology support, or cross-platform/offline behavior.
 
 ## Independent applications and delayed recall

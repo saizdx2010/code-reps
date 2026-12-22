@@ -1,0 +1,181 @@
+.cost-prediction {
+  container-type: inline-size;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.cost-prediction h3 {
+  margin: 0 0 4px;
+  font-size: var(--type-card);
+}
+.cost-prediction > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cost-prediction > .cost-size {
+  margin-top: 10px;
+  color: var(--text);
+}
+.cost-choice {
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+.cost-choice legend {
+  padding: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.cost-choice legend span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cost-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.cost-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-height);
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--motion-ease),
+    background-color var(--motion-fast) var(--motion-ease);
+}
+.cost-choice:not(:disabled) label:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cost-options label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.cost-choice:disabled label {
+  cursor: default;
+}
+.cost-prediction .info-note {
+  margin: 12px 0;
+}
+.cost-meanings {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.cost-meanings dt {
+  font-weight: 700;
+}
+.cost-meanings dt span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cost-meanings dd {
+  margin: 0;
+}
+.cost-verdict {
+  margin-top: 14px;
+  animation: notice-rise 240ms var(--motion-ease) both;
+}
+.cost-verdict p {
+  max-width: 70ch;
+  margin: 8px 0 0;
+}
+.cost-approaches {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cost-approaches li {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.cost-approaches p {
+  max-width: 70ch;
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.cost-pair {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cost-tag {
+  margin-left: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.cost-steps {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cost-steps caption {
+  margin-bottom: 4px;
+  font-weight: 700;
+  text-align: left;
+}
+.cost-steps th,
+.cost-steps td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+.cost-steps thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+.cost-bar {
+  display: block;
+  width: max(2px, calc(100% * var(--cost-share)));
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+.cost-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+@container (max-width: 380px) {
+  .cost-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cost-steps {
+    font-size: 13px;
+  }
+  .cost-steps th,
+  .cost-steps td {
+    padding-right: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cost-verdict {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .cost-bar {
+    background: CanvasText;
+  }
+}

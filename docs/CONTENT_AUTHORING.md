@@ -70,6 +70,16 @@ Run `yarn content:check`, `yarn lint`, `yarn test`, and `yarn build`. Coverage v
 
 `src/curriculum.ts` contains authored path-to-project application links. Each link names an existing project milestone rep and explains how it applies the path's skills. Keep links relevant rather than assigning every path a destination. Roles and recall evidence derive from `src/learning.ts`; do not duplicate journey definitions. `tests/curriculum.test.mjs` checks target validity and evidence distinctions. Project completion is not automatic proof of transfer or mastery. `pathExternalProjects` in the same file ends a trail with a project outside Code Reps, such as the DevOps hero project in `src/browser-projects.ts`; keep its title equal to the project's, and remember that the trail never counts it or marks it done, because its self-review is learner-reported.
 
+## Cost predictions
+
+Every Problem solving rep except `interview-backend` needs an entry in `src/rep-costs.ts`; `tests/cost.test.mjs` fails without one. Learners predict the time and space of their own code before seeing it, so list the approaches they are likely to have written, not only the best one.
+
+- `size` starts with "n is" and defines n. State every assumption the costs depend on: a balanced tree, a window that grows with n, a word length that stays small, or a Map lookup counted as one step.
+- Costs are worst case. Space counts everything the code stores, including the returned value and waiting recursive calls, but not the input.
+- Give at least two approaches where they exist. Each needs a different time and space pair, or a prediction cannot tell them apart.
+- `why` names the line or call that causes the cost, in plain English. Point out hidden scans such as `includes`, `shift`, or copying an array.
+- The step table is calculated from the growth (`stepsFor` in `src/cost.ts`), not measured. Never describe it as a benchmark or as an analysis of the learner's code.
+
 ## Optional visual step traces
 
 A rep depth entry may add `traceSteps: RepTrace` alongside its required prose `trace`.

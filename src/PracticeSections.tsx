@@ -53,6 +53,9 @@ const TraceViewer = lazyRoute(() => import('./TraceViewer').then(module => modul
 const ReferenceComparison = lazy<ComponentType<{ yours: string; reference: string }>>(() =>
   import('./CompareWork').then(module => ({ default: module.ReferenceComparison })).catch(() => ({ default: () => null })),
 )
+const CostPrediction = lazy<ComponentType<{ repId: string }>>(() =>
+  import('./CostPrediction').then(module => ({ default: module.CostPrediction })).catch(() => ({ default: () => null })),
+)
 const EarlierWork = lazy<ComponentType<{ repId: string; attempt: Attempt; history: AttemptRecord[] }>>(() =>
   import('./CompareWork').then(module => ({ default: module.EarlierWork })).catch(() => ({ default: () => null })),
 )
@@ -568,6 +571,11 @@ export function ExplainSection({
               ))}
             </ul>
           </InfoNote>
+        )}
+        {allPassed && (
+          <Suspense fallback={null}>
+            <CostPrediction repId={repId} />
+          </Suspense>
         )}
         {/* The cool-down opens on a completed attempt, whose checks passed even if this visit has no results yet. */}
         {(allPassed || coolDown) && depth?.traceSteps && (
