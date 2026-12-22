@@ -21,17 +21,21 @@ export const solution = `function mostFrequent(numbers: number[]): number | null
 }`
 export const editor = (page: Page) => page.getByRole('textbox', { name: /^(TypeScript solution|SQL query) for/ })
 
-export async function replaceCode(page: Page, code: string, repId = 'most-frequent-number') {
-  await expect(editor(page)).toBeVisible()
+/** Paste into the file that is currently open, through Monaco's own paste handler. */
+export async function pasteIntoOpenFile(page: Page, text: string) {
   await editor(page).focus()
   await expect(editor(page)).toBeFocused()
   await editor(page).press('ControlOrMeta+A')
-  // Exercise Monaco's paste handler with test-local data, avoiding a shared OS clipboard.
-  await editor(page).evaluate((element, text) => {
+  await editor(page).evaluate((element, value) => {
     const clipboardData = new DataTransfer()
-    clipboardData.setData('text/plain', text)
+    clipboardData.setData('text/plain', value)
     element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
-  }, code)
+  }, text)
+}
+
+export async function replaceCode(page: Page, code: string, repId = 'most-frequent-number') {
+  await expect(editor(page)).toBeVisible()
+  await pasteIntoOpenFile(page, code)
   // Confirm the complete edit reached React and persistence through the real editor.
   await expect
     .poll(() =>

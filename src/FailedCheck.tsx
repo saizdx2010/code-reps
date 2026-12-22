@@ -1,4 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import type { Rep } from './rep-types.ts'
+import { Button } from './Button'
+import { Select } from './Input'
+import { debugQuestion, passingExamples } from './debug-check.ts'
 import { Icon } from './Icon'
 import type { ResultTable, TestResult } from './runner.types'
 import { describeDifference } from './value-diff.ts'
@@ -41,7 +45,9 @@ function ValueDifference({ value, other }: { value: string; other: string }) {
 }
 
 /** The input, expected and actual values, and message for one failed check. */
-export function FailedCheck({ result, stale }: { result: TestResult; stale: boolean }) {
+type FailureProps = { result: TestResult; stale: boolean; rep?: Rep; results: TestResult[] }
+
+export function FailedCheck({ result, stale, rep, results }: FailureProps) {
   return (
     <>
       <summary>{result.name}</summary>
@@ -93,7 +99,7 @@ export function FailedCheck({ result, stale }: { result: TestResult; stale: bool
       {result.message &&
         (!result.tables?.length || result.plan) &&
         !(result.expected !== undefined && result.message.startsWith('Expected ')) && <p>{result.message}</p>}
-      {!stale && <p className="utility-note">Trace this input through your code, then try again.</p>}
+      {!stale && <DebugHelp result={result} rep={rep} results={results} />}
     </>
   )
 }
@@ -107,4 +113,45 @@ function DifferenceNote({ expected, actual }: { expected: string; actual: string
       <span>{difference}</span>
     </p>
   ) : null
+}
+
+function DebugHelp({ result, rep, results }: Omit<FailureProps, 'stale'>) {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState('')
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (open) panel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [open])
+  const examples = open ? passingExamples(rep, results) : []
+  const example = examples.find(check => check.name === selected) ?? examples[0]
+  return (
+    <div className="debug-help" ref={panel}>
+      <Button variant="text" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Help me debug <Icon name="chevron" />
+      </Button>
+      {open && (
+        <>
+          <p>{debugQuestion(result, rep)}</p>
+          {example && rep && (
+            <>
+              <label>
+                Compare with a passing check
+                <Select value={example.name} onChange={event => setSelected(event.target.value)}>
+                  {examples.map(check => (
+                    <option key={check.name}>{check.name}</option>
+                  ))}
+                </Select>
+              </label>
+              <pre>
+                {rep.functionName}({example.input.map(value => JSON.stringify(value)).join(', ')}){'\n'}Expected{' '}
+                {JSON.stringify(example.expected)}
+              </pre>
+              <p>Where do the two inputs first take different paths through your code?</p>
+            </>
+          )}
+          <p>Make one change. Predict which checks will pass, then run them again.</p>
+        </>
+      )}
+    </div>
+  )
 }

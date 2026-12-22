@@ -13,6 +13,7 @@ export function useCheckRun() {
   const [results, setResults] = useState<TestResult[] | null>(null)
   // The last run's results after the code changed. Kept only as a reference for the learner; never a pass.
   const [staleResults, setStaleResults] = useState<TestResult[] | null>(null)
+  const [previous, setPrevious] = useState<TestResult[] | null>(null)
   const [runError, setRunError] = useState('')
   const [running, setRunning] = useState(false)
   // A SQLite rep's engine loads before its checks run; the drawer says so instead of "Running checks".
@@ -60,6 +61,7 @@ export function useCheckRun() {
 
   /** Clears every result for a new rep or attempt. */
   function reset() {
+    setPrevious(null)
     stop()
     setResults(null)
     setStaleResults(null)
@@ -80,7 +82,9 @@ export function useCheckRun() {
   }
 
   function run(code: string, rep: Rep, repId: string) {
+    const last = results ?? staleResults
     reset()
+    setPrevious(last && !last.some(row => row.sqlError) ? last : previous)
     setRunning(true)
     if (rep.format === 'frontend') {
       let cancelled = false
@@ -139,6 +143,7 @@ export function useCheckRun() {
   }
 
   function clearResults() {
+    setPrevious(null)
     setResults(null)
     setStaleResults(null)
   }
@@ -147,6 +152,7 @@ export function useCheckRun() {
   return {
     results,
     staleResults,
+    previous,
     runError,
     running,
     loadingEngine,

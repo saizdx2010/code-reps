@@ -179,7 +179,7 @@ These tools show practice and recognition; none of them establishes independence
 - [x] Expand React and SQLite modestly: row keys and stale request results in React; a JOIN report and an all-or-nothing restock in SQLite. They remain track practice without journeys.
 - [ ] Add alternative external projects after the existing browser progression is useful in practice.
 - [ ] Consider distributable content packs only after defining executable-content isolation, versioning, and evidence migration.
-- [ ] A multi-file, SQLite-backed API capstone. It needs the project runner and the SQLite checker to work together, which neither does today.
+- [x] A multi-file, SQLite-backed API capstone. Library → Projects includes a retry-safe seat reservation API with separate handler and store modules. Checks compare responses and both tables on fresh databases, including a rejected insert after a seat decrement.
 - [ ] A real Dockerfile or CI YAML exercise format. DevOps reps simulate policies in TypeScript until then.
 
 These options should not delay making daily personal practice clear and enjoyable.

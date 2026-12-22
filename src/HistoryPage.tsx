@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import { repSummaryById as repById } from './rep-index.ts'
 import { catalogTopic } from './catalog-labels.ts'
@@ -46,6 +46,7 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
     return previous
   }, [history])
   // Newest first: the latest work is what a learner comes back to compare.
+  const query = historyQuery.trim().toLowerCase()
   const visibleHistory = useMemo(
     () =>
       [...history]
@@ -54,13 +55,16 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
           const item = repById.get(record.repId)
           const day = (value: string) => new Date(value).toLocaleDateString('en-CA')
           return (
-            (!historyQuery || `${item?.title ?? ''} ${item?.category ?? ''}`.toLowerCase().includes(historyQuery.toLowerCase())) &&
+            (!query ||
+              [item?.title, item?.category, item && catalogTopic(item), record.plan, record.explanation, record.code].some(field =>
+                field?.toLowerCase().includes(query),
+              )) &&
             (!historySkill || Boolean(item && catalogTopic(item) === historySkill)) &&
             (!historyDifficulty || record.difficulty === historyDifficulty) &&
             (!historyDate || day(record.completedAt) === day(`${historyDate}T12:00:00`))
           )
         }),
-    [history, historyQuery, historySkill, historyDifficulty, historyDate],
+    [history, query, historySkill, historyDifficulty, historyDate],
   )
   // The filters start folded at every width: search covers most needs, and the attempts come first.
   const [filterPanel, setFilterPanel] = useSessionPreference<'open' | 'closed'>('history-filters', 'closed')
@@ -85,7 +89,12 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
         <>
           <label className="history-search">
             Find an attempt
-            <Input type="search" value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Rep or skill…" />
+            <Input
+              type="search"
+              value={historyQuery}
+              onChange={event => setHistoryQuery(event.target.value)}
+              placeholder="Rep, skill, plan, explanation or code…"
+            />
           </label>
           {/* Like the Library, the filters fold away on narrow screens so the attempts come first. */}
           <details
@@ -150,47 +159,43 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
   )
 }
 
+const openAttempts = new Set<string>()
+
 function AttemptRow({ record, previous, openRep }: { record: AttemptRecord; previous?: AttemptRecord; openRep: (id: string) => void }) {
   const item = repById.get(record.repId)
+  const [showWork, setShowWork] = useState(() => openAttempts.has(record.id))
+  function toggle(open: boolean) {
+    if (open) {
+      openAttempts.add(record.id)
+      setShowWork(true)
+    } else openAttempts.delete(record.id)
+  }
   return (
     // One line per attempt: the rep and when are the disclosure that reviews it; Open rep sits at the line's end.
     <li data-attempt-id={record.id}>
-      <details className="attempt-review">
-        <summary>
+      <details className="attempt-review" onToggle={event => toggle(event.currentTarget.open)}>
+        <summary onClick={() => setShowWork(true)}>
           <strong>{item?.title ?? 'Unknown rep'}</strong>
           <span>
             {formatDate(record.completedAt, true)} · {record.hintCount} {plural(record.hintCount, 'hint')} used
           </span>
         </summary>
-        {record.difficulty && <p className="reflection-detail">Difficulty: {difficultyLabels[record.difficulty]}</p>}
-        {record.confidence && <p className="reflection-detail">Confidence: {confidenceLabels[record.confidence]}</p>}
-        {previous && (
-          <section className="attempt-compare">
-            <strong>Since your previous attempt</strong>
-            <p>
-              Hints: {previous.hintCount} {record.hintCount}. Compare the code and any written reasoning below; the app does not grade their
-              quality.
-            </p>
-            <div className="attempt-comparison">
-              <AttemptWork heading={`Previous · ${formatDate(previous.completedAt)}`} record={previous} />
-              <AttemptWork heading={`This attempt · ${formatDate(record.completedAt)}`} record={record} />
-            </div>
-          </section>
-        )}
-        {record.plan.trim() && (
+        {showWork && (
           <>
-            <h3>Plan</h3>
-            <p>{record.plan}</p>
-          </>
-        )}
-        <h3>Code</h3>
-        <pre>
-          <code>{record.code}</code>
-        </pre>
-        {record.explanation.trim() && (
-          <>
-            <h3>Explanation</h3>
-            <p>{record.explanation}</p>
+            {record.difficulty && <p className="reflection-detail">Difficulty: {difficultyLabels[record.difficulty]}</p>}
+            {record.confidence && <p className="reflection-detail">Confidence: {confidenceLabels[record.confidence]}</p>}
+            {previous ? (
+              <section className="attempt-compare">
+                <h3>Since your previous attempt</h3>
+                <p>Compare your work below. You judge the quality of your reasoning.</p>
+                <div className="attempt-comparison">
+                  <AttemptWork heading="Previous" record={previous} />
+                  <AttemptWork heading="This attempt" record={record} />
+                </div>
+              </section>
+            ) : (
+              <AttemptWork record={record} />
+            )}
           </>
         )}
       </details>
@@ -203,24 +208,33 @@ function AttemptRow({ record, previous, openRep }: { record: AttemptRecord; prev
   )
 }
 
-/** One side of the comparison with the previous attempt at the same rep. */
-function AttemptWork({ heading, record }: { heading: string; record: AttemptRecord }) {
+function AttemptWork({ heading, record }: { heading?: string; record: AttemptRecord }) {
+  const Heading = heading ? 'h5' : 'h3'
   return (
     <div>
-      <h4>{heading}</h4>
+      {heading && (
+        <>
+          <h4>
+            {heading} · {formatDate(record.completedAt, true)}
+          </h4>
+          <p>
+            {record.hintCount} {plural(record.hintCount, 'hint')} used
+          </p>
+        </>
+      )}
       {record.plan.trim() && (
         <>
-          <h5>Plan</h5>
+          <Heading>Plan</Heading>
           <p>{record.plan}</p>
         </>
       )}
-      <h5>Code</h5>
+      <Heading>Code</Heading>
       <pre>
         <code>{record.code}</code>
       </pre>
       {record.explanation.trim() && (
         <>
-          <h5>Explanation</h5>
+          <Heading>Explanation</Heading>
           <p>{record.explanation}</p>
         </>
       )}

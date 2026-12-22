@@ -28,6 +28,27 @@
   font-size: 14px;
   animation: notice-rise 240ms var(--motion-ease) both;
 }
+.week-highlights {
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+  margin-block: 18px;
+}
+.week-highlights h3 {
+  margin: 0;
+  font-size: var(--type-card);
+}
+.week-highlights ul {
+  padding-left: 18px;
+  line-height: 1.5;
+  margin-block: 8px;
+}
+.week-highlights li + li {
+  margin-top: 6px;
+}
+.week-highlights p {
+  color: var(--muted);
+  margin: 0;
+}
 /* The month's look back: short lists of what moved, side by side where there is room. */
 .month-review-lists {
   display: grid;

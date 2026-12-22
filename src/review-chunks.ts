@@ -42,6 +42,7 @@ export const reviewOwners: Record<string, [number, number]> = {
   "await-local-records": [0,0],
   "settle-local-panels": [0,0],
   "cancel-local-export": [0,0],
+  "project-seat-api": [1,1],
   "sqlite-spend-report": [1,1],
   "sqlite-stock-transfer": [1,1],
   "sqlite-customer-totals": [1,1],

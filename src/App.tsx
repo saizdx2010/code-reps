@@ -968,9 +968,10 @@ function App({ profileName = 'My learning', onManageProfiles }: { profileName?: 
                   repContent.status === 'loading' && <PreviewLoading />
                 ))}
               <ChecksDrawer
+                code={attempt.code}
                 run={checks}
                 allPassed={allPassed}
-                checkCount={full?.checks.length}
+                rep={full}
                 open={checksOpen}
                 onToggle={() => setChecksOpen(!checksOpen)}
                 completed={!!attempt.completedAt}

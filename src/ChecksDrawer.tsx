@@ -1,3 +1,4 @@
+import type { Rep } from './rep-types.ts'
 import { Button } from './Button'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Ref } from 'react'
@@ -7,12 +8,12 @@ import { skillSummariesForRep } from './skill-index.ts'
 import type { SqlError, TestResult } from './runner.types'
 import { judgeCalls, noCalls, surprisesFirst } from './check-calls.ts'
 import type { Call, CallVerdict, Calls } from './check-calls.ts'
-import { typeCheckSummary } from './type-issues'
 import { useSessionPreference } from './useSessionPreference'
 import type { TypeIssue } from './type-issues'
 
 type CheckRun = {
   results: TestResult[] | null
+  previous: TestResult[] | null
   staleResults: TestResult[] | null
   runError: string
   running: boolean
@@ -22,6 +23,9 @@ type CheckRun = {
 
 // The result rows load with the first run: starting a run fetches them, so they are ready when results arrive.
 const loadCheckResults = () => import('./CheckResults')
+const CustomCases = lazy(() =>
+  import('./CustomCases').catch(() => ({ default: () => <p>Custom cases could not load. Reopen the page to retry.</p> })),
+)
 const CheckFeedback = lazy(() =>
   loadCheckResults()
     .then(module => ({ default: module.CheckFeedback }))
@@ -57,7 +61,8 @@ function sharedSqlError(results: TestResult[] | null): SqlError | undefined {
 export function ChecksDrawer({
   run,
   allPassed,
-  checkCount,
+  rep,
+  code,
   open,
   onToggle,
   completed,
@@ -71,7 +76,8 @@ export function ChecksDrawer({
 }: {
   run: CheckRun
   allPassed: boolean
-  checkCount?: number
+  rep?: Rep
+  code?: string
   open: boolean
   onToggle: () => void
   completed: boolean
@@ -159,19 +165,25 @@ export function ChecksDrawer({
         </span>
       </button>
       <div id="check-details" hidden={!open}>
+        {open && !running && rep && code !== undefined && (
+          <Suspense fallback={null}>
+            <CustomCases key={rep.id} rep={rep} code={code} checks={results ?? stale} />
+          </Suspense>
+        )}
         {running ? (
           <div className="result-running">
             {loadingEngine ? (
               <>
                 <strong className="is-loading">Loading SQLite</strong>
                 <p>
-                  The database engine loads before the checks run. Then each of the {checkCount} checks runs against its own fresh database.
+                  The database engine loads before the checks run. Then each of the {rep?.checks.length} checks runs against its own fresh
+                  database.
                 </p>
               </>
             ) : (
               <>
                 <strong className="is-loading">Running checks</strong>
-                <p>Checking your solution against {checkCount} cases.</p>
+                <p>Checking your solution against {rep?.checks.length} cases.</p>
               </>
             )}
           </div>
@@ -223,9 +235,16 @@ export function ChecksDrawer({
               )}
             </div>
             <Suspense fallback={null}>
-              <CheckFeedback results={results} open={openName} onOpen={chooseCase} verdict={verdict} />
+              <CheckFeedback
+                previous={run.previous}
+                typeIssues={typeIssues}
+                rep={rep}
+                results={results}
+                open={openName}
+                onOpen={chooseCase}
+                verdict={verdict}
+              />
             </Suspense>
-            {typeIssues !== null && <TypeCheckNote issues={typeIssues} />}
             {!allPassed && lesson && (
               <p className="mistake-help">
                 <Icon name="book" />
@@ -344,32 +363,6 @@ export function WorkspaceToolbar({
           </button>
         )}
       </div>
-    </div>
-  )
-}
-
-/** Editor type errors, shown beside the check results but never counted as a check. */
-function TypeCheckNote({ issues }: { issues?: TypeIssue[] }) {
-  const shown = issues?.slice(0, 5) ?? []
-  return (
-    <div className={`type-check ${issues?.length ? 'type-check-errors' : ''}`}>
-      <p>
-        <Icon name={issues && !issues.length ? 'check' : 'alert'} /> {typeCheckSummary(issues)}
-      </p>
-      {shown.length > 0 && (
-        <ul>
-          {shown.map(issue => (
-            <li key={`${issue.file}:${issue.line}:${issue.message}`}>
-              <code>
-                {issue.file}:{issue.line}
-              </code>{' '}
-              {issue.message}
-            </li>
-          ))}
-          {issues!.length > shown.length && <li>…and {issues!.length - shown.length} more; hover the red underlines in the editor.</li>}
-        </ul>
-      )}
-      <p className="type-check-note">Separate from the checks above. It does not prove the types the brief asks for.</p>
     </div>
   )
 }

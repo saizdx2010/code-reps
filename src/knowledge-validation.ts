@@ -1,4 +1,5 @@
-import { capstones, recallVariants } from './fluency.ts'
+import { capstones } from './capstones.ts'
+import { recallVariants } from './fluency.ts'
 import { journeys } from './learning.ts'
 import { knowledgeGroups, skills } from './knowledge.ts'
 

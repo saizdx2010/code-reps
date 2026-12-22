@@ -2,6 +2,18 @@ import type { RepDepth } from './rep-depth.ts'
 import type { ReflectionGuide } from './reflection-guides.ts'
 
 export const sqliteDepth: Record<string, RepDepth> = {
+  'project-seat-api': {
+    reasoning:
+      'The token identifies the original sale. Validate the requested quantity first, then compare the stored event and quantity before testing availability. Only a new sale needs capacity. Decreasing the seat count and inserting a booking must commit together so a failed insert cannot make seats disappear.',
+    trace:
+      'Event 1 has 3 seats. Token a asks for 2. No booking matches, so the transaction takes availability to 1 and inserts (a, 1, 2). The handler returns 201. A retry finds the same row and returns 200 even though only 1 seat remains. A request for 1 seat with token a conflicts and returns 409.',
+    alternative:
+      'A conditional UPDATE with available >= ? can make the capacity test part of the write. If it changes no rows, a separate lookup can distinguish a missing event from a full one. Concurrent clients also need a policy for lock failures and a second request racing for the same token.',
+    counterexample:
+      'Checking availability first rejects the old booking for event 2 because the event has no seats left. Committing the decrement before inserting is another failure. The outage trigger rejects the booking for event 7, leaving 3 seats instead of 5 unless the decrement rolls back.',
+    transfer:
+      'Add cancellation by token. Decide what a repeated cancellation returns, how a cancelled token behaves on a new sale, and how to restore the seats exactly once. Write the expected rows for each step and self-review the new contract.',
+  },
   'sqlite-spend-report': {
     reasoning:
       "Starting from customers and LEFT JOINing orders keeps every customer, and putting status = 'paid' in the join condition means cancelled orders never attach, so a customer with only cancelled orders keeps one row with null order columns. GROUP BY customer makes one row each; COUNT(o.id) counts only real paid orders, and COALESCE(SUM(o.cents), 0) turns the missing sum into 0. HAVING filters the grouped totals, and ORDER BY total DESC, name gives the required order.",
@@ -52,6 +64,19 @@ export const sqliteDepth: Record<string, RepDepth> = {
   },
 }
 export const sqliteGuides: Record<string, ReflectionGuide> = {
+  'project-seat-api': {
+    plan: [
+      'Order the invalid quantity, token lookup, event lookup and capacity checks.',
+      'Describe the two writes and the state that must survive a failure.',
+    ],
+    explanation: [
+      'Explain why a valid retry can succeed when no seats remain.',
+      'Trace a late insert failure through both tables.',
+      'Inspect parameter binding and file responsibilities. What would require testing with concurrent writers?',
+    ],
+    example:
+      'I validate the quantity in the handler. The store checks the token before capacity so a retry can return 200 after a sellout. For a new booking I bind the inputs, update the event and insert the booking together. If the insert fails I roll back the seat change before returning 503.',
+  },
   'sqlite-spend-report': {
     plan: [
       'Name the customers an inner join or a WHERE condition on orders would drop.',

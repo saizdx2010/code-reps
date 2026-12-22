@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { retroFacts, retroNoteBody, retroQuestions, weeklyRetro } from '../src/retro.ts'
+import { retroFacts, retroNoteBody, retroQuestions, reviewAnswers, weeklyRetro } from '../src/retro.ts'
 
 const day = 86_400_000
 // A Wednesday at local noon, so day arithmetic never crosses midnight.
@@ -46,4 +46,58 @@ test('an empty week has no top answers, and the note keeps only answered questio
   assert.ok(body.startsWith('Week from '))
   assert.ok(body.endsWith(`${retroQuestions[1]}\nRecursion base cases.`))
   assert.ok(!body.includes(retroQuestions[0]))
+})
+
+test('personal bests use older evidence, keep scope and travel into the weekly note', () => {
+  const history = [
+    rec('old', 'basic-types', 12, { hintCount: 3 }),
+    rec('guided', 'sum-positive-numbers', 24, { hintCount: 1 }),
+    rec('better', 'basic-types', 2, { hintCount: 1 }),
+    rec('independent', 'count-even-numbers', 1),
+    rec('future', 'basic-types', -1),
+    rec('invalid', 'basic-types', 0, { completedAt: 'bad' }),
+  ]
+  const retro = weeklyRetro(history, now.getTime())
+  assert.equal(retro.highlights.length, 2)
+  assert.match(retro.highlights[0], /Count even numbers .*no hints after using 1 hint .*this skill/)
+  assert.match(retro.highlights[1], /Use basic types .*1 hint, down from 3 .*this rep/)
+  const body = retroNoteBody(retro, ['I traced the input.'])
+  assert.ok(body.includes(retro.highlights.join('\n')))
+  assert.ok(body.endsWith('I traced the input.'))
+  assert.deepEqual(weeklyRetro(history.slice(0, 2), now.getTime()).highlights, [])
+})
+
+test('a held recall appears once and only the three most recent distinct reps are shown', () => {
+  const history = [
+    rec('guided', 'sum-positive-numbers', 30),
+    rec('independent', 'count-even-numbers', 20),
+    rec('recall', 'count-above-threshold', 3),
+    rec('again', 'count-above-threshold', 1),
+    ...['basic-types', 'declare-variables', 'make-arrays'].flatMap((id, i) => [
+      rec(id + '-older', id, 10, { hintCount: 2 }),
+      rec(id, id, 2 + i),
+    ]),
+  ]
+  const { highlights } = weeklyRetro(history, now.getTime())
+  assert.equal(highlights.length, 3)
+  assert.match(highlights[0], /19 days after your independent rep/)
+  assert.match(highlights[1], /Use basic types/)
+  assert.match(highlights[2], /Declare a value/)
+})
+
+test('only a complete set of text answers is restored from the session', () => {
+  const answers = ['a', '', 'c']
+  assert.deepEqual(reviewAnswers(JSON.stringify(answers)), answers)
+  for (const damaged of ['bad', '{}', '[]', '["ok",false,""]']) assert.deepEqual(reviewAnswers(damaged), ['', '', ''])
+})
+
+test('the weekly comparison ignores simultaneous attempts and later evidence', () => {
+  const history = [
+    rec('a', 'basic-types', 1, { hintCount: 2 }),
+    rec('b', 'basic-types', 1),
+    rec('early', 'count-above-threshold', 5),
+    rec('guided', 'sum-positive-numbers', 3),
+    rec('independent', 'count-even-numbers', 2),
+  ]
+  assert.deepEqual(weeklyRetro(history, now.getTime()).highlights, [])
 })

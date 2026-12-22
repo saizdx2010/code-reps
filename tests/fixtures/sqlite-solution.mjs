@@ -1,3 +1,4 @@
+import { encodeFiles } from '../../src/project-files.ts'
 export const sqliteSolution = `function transferStock(db, amount) {
   db.run('BEGIN')
   try {
@@ -47,3 +48,46 @@ export const spendReportSolution = `function spendReport(db, minimumCents) {
     .filter(row => row[2] >= minimumCents)
     .sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
 }`
+
+export const seatApiSolution = encodeFiles({
+  entry: 'handler.ts',
+  files: {
+    'handler.ts': `import { book } from './store'
+import type { Database, Booking, Reply } from './store'
+
+export function reserve(db: Database, request: Booking): Reply {
+  const { seats } = request
+  if (!Number.isInteger(seats) || seats < 1 || seats > 6) return { status: 400 }
+  return book(db, request)
+}`,
+    'store.ts': `type SqlValue = number | string | null
+export type Database = {
+  run(sql: string, parameters?: SqlValue[]): void
+  query(sql: string, parameters?: SqlValue[]): SqlValue[][]
+}
+export type Booking = { token: string; eventId: number; seats: number }
+export type Reply = { status: 200 | 201; eventId: number; seats: number }
+  | { status: 400 | 404 | 409 | 503 }
+
+export function book(db: Database, {token, eventId, seats}: Booking): Reply {
+  const [prior] = db.query('SELECT event_id, seats FROM bookings WHERE token = ?', [token])
+  if (prior) {
+    if (prior[0] !== eventId || prior[1] !== seats) return {status: 409}
+    return {status: 200, eventId, seats}
+  }
+  const [event] = db.query('SELECT available FROM events WHERE id = ?', [eventId])
+  if (!event) return {status: 404}
+  if (Number(event[0]) < seats) return {status: 409}
+  db.run('BEGIN')
+  try {
+    db.run('UPDATE events SET available = available - ? WHERE id = ?', [seats,eventId])
+    db.run('INSERT INTO bookings(token,event_id,seats) VALUES (?,?,?)', [token,eventId,seats])
+    db.run('COMMIT')
+    return {status: 201,eventId,seats}
+  } catch {
+    db.run('ROLLBACK')
+    return {status: 503}
+  }
+}`,
+  },
+})

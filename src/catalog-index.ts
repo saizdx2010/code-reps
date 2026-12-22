@@ -18,6 +18,7 @@ const repRows: [string, string, number, Rep['format'] | 0, string, number, numbe
   ["sqlite-customer-totals","Total orders per customer with a JOIN",1,"backend","9b34fb9b",3,110,7,1,2],
   ["sqlite-restock-upsert","Restock inventory without duplicate rows",1,"backend","a1af7e6f",3,122,8,1,2],
   ["sqlite-spend-report","Report paid spending with a SQL query",1,"backend","8b89a30f",3,178,7,1,2],
+  ["project-seat-api","Build a retry-safe seat reservation API",1,"backend","55dc99aa",3,166,17,1,3],
   ["closure-counters","Build independent counters",0,0,"895a11e8",3,37,4,2,2],
   ["reference-groups","Count distinct referenced objects",0,0,"251ab8bd",3,34,4,2,2],
   ["event-loop-order","Predict one event-loop turn",0,0,"a9421d5c",3,39,4,2,3],

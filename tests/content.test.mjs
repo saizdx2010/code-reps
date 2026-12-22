@@ -1,5 +1,11 @@
 import { reactSolutions } from './fixtures/react-solution.mjs'
-import { sqliteSolution, sqliteCustomerTotalsSolution, sqliteRestockSolution, spendReportSolution } from './fixtures/sqlite-solution.mjs'
+import {
+  seatApiSolution,
+  sqliteSolution,
+  sqliteCustomerTotalsSolution,
+  sqliteRestockSolution,
+  spendReportSolution,
+} from './fixtures/sqlite-solution.mjs'
 import { sqlSolutions } from './fixtures/sql-solutions.mjs'
 import { backendSolutions } from './fixtures/backend-solutions.mjs'
 import { devopsSolutions } from './fixtures/devops-solutions.mjs'
@@ -42,6 +48,7 @@ import { assertMutantsFail } from './helpers/checks.mjs'
 const SQL = await initSqlJs()
 const solutions = {
   'sqlite-stock-transfer': sqliteSolution,
+  'project-seat-api': seatApiSolution,
   'sqlite-customer-totals': sqliteCustomerTotalsSolution,
   'sqlite-restock-upsert': sqliteRestockSolution,
   'sqlite-spend-report': spendReportSolution,

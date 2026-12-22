@@ -1,23 +1,10 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
-import { editor, expectChecksFinished } from './helpers'
+import { pasteIntoOpenFile, expectChecksFinished } from './helpers'
 import { maintenanceSolutions } from '../fixtures/maintenance-journey-solutions.mjs'
 import { decodeFiles } from '../../src/project-files'
 
 const id = 'fix-quote-bug'
 const files = decodeFiles(maintenanceSolutions[id])!.files
-
-/** Paste into the file that is currently open, through Monaco's own paste handler. */
-async function pasteIntoOpenFile(page: Page, text: string) {
-  await editor(page).focus()
-  await expect(editor(page)).toBeFocused()
-  await editor(page).press('ControlOrMeta+A')
-  await editor(page).evaluate((element, value) => {
-    const clipboardData = new DataTransfer()
-    clipboardData.setData('text/plain', value)
-    element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
-  }, text)
-}
 
 test('regression case and fix step: starter fails, then guard and fix pass in the worker', async ({ page }) => {
   await page.goto(`/#/practice/${id}`)

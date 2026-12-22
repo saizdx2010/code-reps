@@ -1,0 +1,73 @@
+.custom-cases {
+  font-size: var(--type-meta);
+  overflow-wrap: anywhere;
+}
+.custom-cases fieldset {
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 8px 12px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.custom-cases legend {
+  font-weight: 600;
+}
+.case-fields,
+.case-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.case-fields label {
+  display: grid;
+  flex: 1 1 140px;
+  min-width: 0;
+  gap: 4px;
+}
+.case-fields input {
+  min-width: 0;
+}
+.case-actions {
+  margin-bottom: 12px;
+}
+.own-trace {
+  display: grid;
+  gap: 10px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.own-trace > button {
+  justify-self: start;
+}
+.own-trace p {
+  margin: 0;
+  color: var(--muted);
+}
+.own-replay pre {
+  margin-block: 8px;
+  padding: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+}
+.own-replay mark {
+  background: var(--action);
+  color: var(--action-text);
+}
+.own-replay dl > div {
+  display: grid;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-block: 6px;
+}
+.own-replay dd {
+  margin: 0;
+}
+.own-replay dt span {
+  color: var(--accent);
+  font-weight: 600;
+}

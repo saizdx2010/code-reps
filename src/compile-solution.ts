@@ -102,14 +102,23 @@ function transpile(code: string, filename: string, module: ts.ModuleKind, before
  * A bounded module loader for authored local exercises; not a third-party security sandbox. `guardLoops` stops long
  * loops for code that runs on the page's own thread (frontend frames); worker runs are stopped by their timeout instead.
  */
-export function compileSolution(code: string, functionName: string, jsx = false, { guardLoops: guarded = false } = {}) {
+export function compileSolution(
+  code: string,
+  functionName: string,
+  jsx = false,
+  { guardLoops: guarded = false, trace }: { guardLoops?: boolean; trace?: ts.TransformerFactory<ts.SourceFile> } = {},
+) {
   if (typeof code !== 'string' || code.length > 100_000) throw new Error('The solution is too large to run.')
   if (!/^[A-Za-z_$][\w$]*$/.test(functionName)) throw new Error('Invalid entry function.')
   const project = decodeFiles(code)
   const prelude = guarded ? loopGuardSource : ''
   const loops = guarded ? [guardLoops] : []
   if (!project) {
-    const script = transpile(code, jsx ? 'solution.tsx' : 'solution.ts', ts.ModuleKind.ESNext, [dropExports, ...loops])
+    const script = transpile(code, jsx ? 'solution.tsx' : 'solution.ts', ts.ModuleKind.ESNext, [
+      ...(trace ? [trace] : []),
+      dropExports,
+      ...loops,
+    ])
     // TypeScript marks a file that had exports as a module with `export {}`; a script cannot contain it.
     return prelude + script.replace(/^export \{\};?\s*$/m, '')
   }

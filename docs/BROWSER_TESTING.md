@@ -19,6 +19,8 @@ Use `E2E_PORT=4203 yarn test:e2e` to select another dedicated port. Ordinary ass
 - Verify local TypeScript member suggestions and editor Find after narrowing imports.
 - Type at machine speed on a six-times-throttled CPU and keep every character (`tests/e2e/editor-typing.spec.ts`), and let Reset rep still replace the open editor's text.
 - Edit through real Monaco keyboard input, run worker checks with the keyboard shortcut, clear stale feedback after an edit, and check failing feedback.
+- Replay the learner’s failing call, step through changing variables with the keyboard, and keep the scored verdict separate after an edit. Exercise invalid arguments, stopping, and thrown errors at 320px in `tests/e2e/own-trace.spec.ts`.
+- Open the reservation API through Projects, edit both modules in Monaco, reload, then run the restored solution against in-memory SQLite (`tests/e2e/seat-api.spec.ts`).
 - Reload and restore a saved plan and executable code draft.
 - Create and switch local profiles, verify a fresh profile starts without the original draft, and recover the original profile's work.
 - Switch practice steps and task/code panes at a 390px viewport, preserve the plan, run checks, exit the editor with Tab, and check for page overflow.

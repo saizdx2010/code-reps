@@ -1,4 +1,22 @@
+import { encodeFiles } from './project-files.ts'
 import type { Rep } from './rep-types.ts'
+
+const reservationSummary = 'Implement reserve(db, request) in handler.ts and book in store.ts for a parsed seat reservation request.'
+const reservationRules = [
+  'Inputs are a case-sensitive token (1–40 printable ASCII characters, used exactly as given), a positive integer eventId up to 10000, and a finite number seats. Do not mutate the request.',
+  'First reject seats unless it is an integer from 1 through 6. Return {status: 400}. All errors contain only status.',
+  'For an existing token in bookings(token, event_id, seats), return {status: 200, eventId, seats} if both values match, otherwise 409. Do this even if the event is full.',
+  'For a new token, look in events(id, available). Return 404 for a missing event or 409 for too few seats.',
+  'Otherwise subtract the seats and insert one booking in a single transaction. Return {status: 201, eventId, seats}. If a write fails, roll back and return 503.',
+  'Only a 201 may change data. Keep the schema intact. Bind values with ? and a parameter array. db.query returns rows as arrays and db.run executes statements synchronously.',
+]
+const unchangedSeats = {
+  events: [
+    [1, 3],
+    [2, 0],
+  ],
+  bookings: [['old', 2, 2]],
+}
 
 export const sqliteReps: Rep[] = [
   {
@@ -592,6 +610,170 @@ function spendReport(db: Database, minimumCents: number): SqlValue[][] {
       },
       { name: 'A minimum of one leaves zero totals out', input: [1], sql: { seed: 'quiet' }, expected: { report: [], unchanged: true } },
       { name: 'No customers', input: [0], sql: { seed: 'empty' }, expected: { report: [], unchanged: true } },
+    ],
+  },
+  {
+    id: 'project-seat-api',
+    title: 'Build a retry-safe seat reservation API',
+    category: 'Backend',
+    format: 'backend',
+    functionName: 'reserve',
+    preserveInput: true,
+    sql: {
+      schema:
+        'CREATE TABLE events (id INTEGER PRIMARY KEY, available INTEGER NOT NULL CHECK(available >= 0)); CREATE TABLE bookings (token TEXT PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events(id), seats INTEGER NOT NULL CHECK(seats > 0));',
+      seeds: {
+        standard: {
+          about: 'Event 1 has 3 seats left, event 2 has none. Token old already booked 2 seats at event 2.',
+          sql: "INSERT INTO events VALUES (1,3),(2,0); INSERT INTO bookings VALUES ('old',2,2);",
+        },
+        ample: { about: 'Event 42 has 10 seats left and no bookings.', sql: 'INSERT INTO events VALUES (42,10);' },
+        outage: {
+          about: 'Event 7 has 5 seats left. A trigger rejects every booking insert.',
+          sql: "INSERT INTO events VALUES (7,5); CREATE TRIGGER offline BEFORE INSERT ON bookings BEGIN SELECT RAISE(ABORT, 'offline'); END;",
+        },
+        other: { about: 'Event 7 has 5 seats left. No bookings yet.', sql: 'INSERT INTO events VALUES (7,5);' },
+      },
+      compare: 'state',
+      returns: 'response',
+      read: [
+        { label: 'events', sql: 'SELECT id, available FROM events ORDER BY id' },
+        { label: 'bookings', sql: 'SELECT token, event_id, seats FROM bookings ORDER BY token' },
+      ],
+    },
+    context:
+      'The box office sometimes loses a successful response. When the client retries, the last seats may already be gone. Customers must still get their original booking.',
+    prompt: [reservationSummary, ...reservationRules].join(' '),
+    brief: { summary: reservationSummary, rules: reservationRules },
+    example: {
+      input: 'reserve(db, {token: "a", eventId: 1, seats: 2}) with 3 seats available and no booking for a',
+      output:
+        '{status: 201, eventId: 1, seats: 2}. Event 1 has 1 seat left. Retrying returns {status: 200, eventId: 1, seats: 2} and leaves 1 seat.',
+    },
+    note: 'Each check starts with a fresh in-memory database and compares the response and both tables. Review parameter binding and the division of work between files yourself. This simulation does not test simultaneous clients or run an HTTP server.',
+    vocabulary: [
+      { term: 'Token', meaning: 'a client-supplied identifier that stays the same when it retries a request' },
+      { term: 'Idempotency', meaning: 'repeating a request leaves the same stored result as sending it once' },
+      { term: 'Rollback', meaning: 'undoing all changes in an unfinished transaction' },
+      { term: 'Trigger', meaning: 'a database rule that runs automatically when a write is attempted' },
+    ],
+    planPrompt:
+      'A client retries after taking the last two seats. What should it receive? Which facts must you check in order, and which changes must succeed together?',
+    starter: encodeFiles({
+      entry: 'handler.ts',
+      files: {
+        'handler.ts': `import { book } from './store'
+import type { Database, Booking, Reply } from './store'
+
+export function reserve(db: Database, request: Booking): Reply {
+  // Validate the parsed request before asking the store.
+  return book(db, request)
+}
+`,
+        'store.ts': `type SqlValue = number | string | null
+export type Database = {
+  run(sql: string, parameters?: SqlValue[]): void
+  query(sql: string, parameters?: SqlValue[]): SqlValue[][]
+}
+export type Booking = { token: string; eventId: number; seats: number }
+export type Reply = { status: 200 | 201; eventId: number; seats: number }
+  | { status: 400 | 404 | 409 | 503 }
+
+// events(id INTEGER PRIMARY KEY, available INTEGER)
+// bookings(token TEXT PRIMARY KEY, event_id INTEGER, seats INTEGER)
+export function book(db: Database, request: Booking): Reply {
+  return { status: 503 }
+}
+`,
+      },
+    }),
+    hints: [
+      'Separate a new sale from a retry. Which one needs seats to be available today?',
+      'Look up the token before reading capacity. For a new token, distinguish a missing event from one with too few seats.',
+      'Use db.query with ? parameters to read rows. Put the UPDATE and INSERT between BEGIN and COMMIT. If a write throws, ROLLBACK before returning 503.',
+    ],
+    checks: [
+      {
+        name: 'A new sale keeps the other event and booking intact',
+        input: [{ token: 'a', eventId: 1, seats: 2 }],
+        sql: { seed: 'standard' },
+        expected: {
+          response: { status: 201, eventId: 1, seats: 2 },
+          events: [
+            [1, 1],
+            [2, 0],
+          ],
+          bookings: [
+            ['a', 1, 2],
+            ['old', 2, 2],
+          ],
+        },
+      },
+      {
+        name: 'All remaining seats and an apostrophe in the token',
+        input: [{ token: "O'Neil", eventId: 7, seats: 5 }],
+        sql: { seed: 'other' },
+        expected: { response: { status: 201, eventId: 7, seats: 5 }, events: [[7, 0]], bookings: [["O'Neil", 7, 5]] },
+      },
+      {
+        name: 'Tokens are case sensitive',
+        input: [{ token: 'OLD', eventId: 1, seats: 1 }],
+        sql: { seed: 'standard' },
+        expected: {
+          response: { status: 201, eventId: 1, seats: 1 },
+          events: [
+            [1, 2],
+            [2, 0],
+          ],
+          bookings: [
+            ['OLD', 1, 1],
+            ['old', 2, 2],
+          ],
+        },
+      },
+      {
+        name: 'A sold-out retry returns the original booking',
+        input: [{ token: 'old', eventId: 2, seats: 2 }],
+        sql: { seed: 'standard' },
+        expected: { response: { status: 200, eventId: 2, seats: 2 }, ...unchangedSeats },
+      },
+      ...(
+        [
+          ['Same token with a different quantity', 'old', 2, 1, 409],
+          ['Token conflict before missing event', 'old', 9, 2, 409],
+          ['Unknown event', 'new', 9, 1, 404],
+          ['One too many seats', 'new', 1, 4, 409],
+          ['No seats left', 'new', 2, 1, 409],
+          ['Zero before token conflict', 'old', 2, 0, 400],
+          ['Negative quantity', 'new', 1, -1, 400],
+          ['Fractional quantity', 'new', 1, 1.5, 400],
+          ['Over the per-request limit before event lookup', 'new', 9, 7, 400],
+          ['Maximum valid quantity reaches capacity check', 'new', 1, 6, 409],
+        ] as const
+      ).map(([name, token, eventId, seats, status]) => ({
+        name,
+        input: [{ token, eventId, seats }],
+        sql: { seed: 'standard' },
+        expected: { response: { status }, ...unchangedSeats },
+      })),
+      {
+        name: 'Six seats and a token with significant spaces',
+        input: [{ token: ' a ', eventId: 42, seats: 6 }],
+        sql: { seed: 'ample' },
+        expected: { response: { status: 201, eventId: 42, seats: 6 }, events: [[42, 4]], bookings: [[' a ', 42, 6]] },
+      },
+      {
+        name: 'Same request succeeds when inserts are available',
+        input: [{ token: 'sale', eventId: 7, seats: 2 }],
+        sql: { seed: 'other' },
+        expected: { response: { status: 201, eventId: 7, seats: 2 }, events: [[7, 3]], bookings: [['sale', 7, 2]] },
+      },
+      {
+        name: 'Rejected insert restores every seat',
+        input: [{ token: 'sale', eventId: 7, seats: 2 }],
+        sql: { seed: 'outage' },
+        expected: { response: { status: 503 }, events: [[7, 5]], bookings: [] },
+      },
     ],
   },
 ]

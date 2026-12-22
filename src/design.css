@@ -2340,6 +2340,12 @@ footer {
   flex: 1;
   min-width: 0;
 }
+.result-list li:has(> .status-chip) {
+  flex-wrap: wrap;
+}
+.result-list li:has(> .status-chip) > div {
+  flex-basis: min(180px, 75%);
+}
 .result-list summary {
   cursor: pointer;
   font-weight: 550;
@@ -2424,11 +2430,13 @@ footer {
   font-weight: 600;
 }
 .call-intro,
-.call-verdict {
+.call-verdict,
+.check-progress {
   margin: 0 0 10px;
   font-size: 13px;
 }
-.call-verdict {
+.call-verdict,
+.check-progress {
   padding: 8px 12px;
   border-radius: var(--radius-control);
   background: var(--surface-2);

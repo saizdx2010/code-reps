@@ -76,6 +76,7 @@
   margin: 0;
   color: var(--muted);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .history-list pre {
   max-height: 400px;
@@ -87,6 +88,9 @@
 }
 .attempt-comparison > div {
   min-width: 0;
+}
+.attempt-comparison h4 {
+  margin: 20px 0 4px;
 }
 .attempt-comparison h5 {
   color: var(--muted);

@@ -25,6 +25,7 @@ declare module '*/fixtures/sqlite-solution.mjs' {
   export const sqliteSolution: string
   export const sqliteCustomerTotalsSolution: string
   export const sqliteRestockSolution: string
+  export const seatApiSolution: string
 }
 declare module '*/fixtures/sql-solutions.mjs' {
   export const sqlSolutions: Record<string, string>
