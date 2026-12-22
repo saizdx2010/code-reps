@@ -19,6 +19,8 @@ test('Journal and Progress dates use readable local calendar dates', () => {
     formatDate(date.toISOString(), true),
     date.toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }),
   )
+  assert.equal(formatDate('not a date'), 'Invalid Date')
+  assert.equal(formatDate('not a date', true), 'Invalid Date')
 })
 
 test('catalog gives each rep one primary topic without overlapping array labels', () => {
