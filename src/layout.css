@@ -13,26 +13,35 @@
 }
 .page-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px 24px;
+  gap: 12px 24px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+/* The title and its one line of description share a baseline while they fit; the description wraps under it when not. */
+.page-header > div:first-child {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  min-width: min(100%, 320px);
 }
 .page-header h1 {
   margin: 0;
   font-size: var(--type-page);
+  line-height: 40px;
 }
 .page-header p {
   max-width: 65ch;
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--muted);
   font-size: 15px;
   line-height: 1.5;
 }
 .page-eyebrow {
-  display: block;
-  margin-bottom: 4px;
+  flex-basis: 100%;
   color: var(--muted);
   font-size: 13px;
   font-weight: 550;
@@ -42,7 +51,7 @@
   align-items: center;
   gap: 2px;
   min-height: 28px;
-  margin: 0 0 2px -4px;
+  margin: 0 100% 0 -4px;
   padding: 0 6px 0 2px;
   border: 0;
   border-radius: var(--radius-control);
@@ -70,6 +79,37 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+.page-header-actions .segmented-control {
+  margin: 0;
+}
+@media (min-width: 701px) {
+  .page-header-actions .segmented-control button {
+    min-height: 30px;
+    padding-block: 0;
+  }
+}
+@media (max-width: 600px) {
+  .page-header {
+    margin-bottom: 16px;
+  }
+  .page-header h1 {
+    line-height: 32px;
+  }
+  main .page-header p {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* The Journal's four views stay on one line each. */
+  .page-header-actions .journal-tabs {
+    width: 100%;
+  }
+  .page-header-actions .journal-tabs button {
+    flex: 1 1 auto;
+    padding-inline: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 }
 
 .info-note {

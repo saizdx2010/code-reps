@@ -18,7 +18,7 @@
   top: 12px;
 }
 .topbar {
-  height: 68px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -215,7 +215,7 @@ kbd {
   max-width: var(--page-width);
   margin: 0 auto;
   padding: 0 var(--page-gutter);
-  min-height: 58px;
+  min-height: 46px;
 }
 .section-nav {
   gap: 24px;
@@ -226,7 +226,7 @@ kbd {
 .section-nav button {
   position: relative;
   flex: none;
-  min-height: 52px;
+  min-height: 44px;
   padding: 10px 0;
   border: 0;
   color: var(--muted);
@@ -291,7 +291,7 @@ kbd {
 main {
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: 32px var(--page-gutter) 64px;
+  padding: 22px var(--page-gutter) 64px;
 }
 .home-label,
 .field-label,
@@ -3079,10 +3079,9 @@ dialog.preview-inline {
 @media (max-width: 900px) {
   .topbar {
     height: auto;
-    min-height: 100px;
-    padding: 12px 22px 0;
+    padding: 8px 22px 0;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px 8px;
   }
   .topbar .top-nav {
     order: 3;
@@ -3116,9 +3115,8 @@ dialog.preview-inline {
     --page-gutter: 22px;
   }
   .section-bar {
-    min-height: 58px;
     flex-wrap: wrap;
-    gap: 0 20px;
+    gap: 0 16px;
   }
   .section-nav {
     gap: 20px;
@@ -3127,7 +3125,7 @@ dialog.preview-inline {
     padding: 8px 0;
   }
   main {
-    padding-top: 28px;
+    padding-top: 20px;
     padding-bottom: 48px;
   }
   .practice-main {
@@ -3257,20 +3255,11 @@ dialog.preview-inline {
   :root {
     --page-gutter: 18px;
   }
-  .section-bar .save-status {
-    width: 100%;
-    padding-top: 4px;
-    padding-bottom: 10px;
-  }
   .section-nav {
-    width: 100%;
-    gap: 22px;
-  }
-  .section-nav button {
-    min-height: 44px;
+    gap: 20px;
   }
   main {
-    padding-top: 26px;
+    padding-top: 14px;
     padding-bottom: 42px;
   }
   .starting-options {

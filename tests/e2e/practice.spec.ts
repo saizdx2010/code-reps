@@ -306,7 +306,7 @@ test('local profile progress is readable on narrow screens and links to the skil
   )
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Skills', exact: true })).toBeVisible()
-  await expect(page.locator('.page-eyebrow')).toHaveText('My learning · local profile')
+  await expect(page.getByRole('button', { name: 'Manage profiles' })).toHaveText('My learning')
   await expect(page.locator('.rhythm-week li')).toHaveCount(7)
   await page.locator('.practice-history > summary').click()
   await expect(page.locator('.practice-calendar')).toBeVisible()

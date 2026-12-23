@@ -839,10 +839,6 @@
 }
 
 /* Browsing pages disclose secondary explanations and supporting evidence. */
-.learning-hub .page-header p {
-  font-size: 15px;
-  line-height: 1.5;
-}
 .learning-hub .info-note p {
   font-size: 14px;
   line-height: 1.6;

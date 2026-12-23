@@ -39,7 +39,7 @@ export function StuckPage({ history, drafts, now, onOpenRep, onOpenLesson }: Pro
     <main className="progress-main stuck-main">
       <PageHeader
         title="Stuck points"
-        description="Where you said a rep was hardest, grouped by kind and by topic."
+        description="Where reps were hardest, by kind and by topic."
         actions={<JournalTabs view="stuck" onNavigate={goToView} />}
       />
       <InfoNote label="What this shows">

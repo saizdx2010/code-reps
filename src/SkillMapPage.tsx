@@ -122,7 +122,7 @@ export function SkillMapPage({ goalPathId, progress, history, openRep, reviewRep
     <main className="skill-map-main">
       <PageHeader
         title="Skill map"
-        description="Every skill in a track, shown by the practice evidence recorded so far."
+        description="One track’s skills, by the evidence recorded."
         actions={<SkillsSwitch view="skillmap" />}
       />
       <div className="skill-map-tools">

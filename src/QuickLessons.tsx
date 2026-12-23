@@ -31,7 +31,7 @@ export default function QuickLessons({
       <PageHeader
         back={{ label: 'Lessons', onClick: onBrowse }}
         title="Quick lessons"
-        description="Short introductions before your first rep. Full lessons have interactive predictions and learning tools."
+        description="Short introductions before your first rep."
       />
       <details className="learn-section" open>
         <summary>

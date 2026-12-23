@@ -243,20 +243,18 @@ export function RouteLoading({
   title,
   status,
   className,
-  eyebrow,
   back,
   actions,
 }: {
   title: string
   status: string
   className?: string
-  eyebrow?: string
   back?: { label: string; onClick: () => void }
   actions?: ReactNode
 }) {
   return (
     <main className={className} aria-busy="true">
-      <PageHeader title={title} eyebrow={eyebrow} back={back} actions={actions} />
+      <PageHeader title={title} back={back} actions={actions} />
       <p className="loading-status page-loading-status" role="status">
         {status}
       </p>

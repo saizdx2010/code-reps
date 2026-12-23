@@ -487,11 +487,17 @@ test('every page shares one frame, type scale, and control height', async ({ pag
       const tab = document.querySelector('.section-nav button')!
       const controls = [
         ...document.querySelectorAll<HTMLElement>(
-          'main .ui-input:not(textarea), main .ui-select, main .primary-button, main .reset-button',
+          'main .ui-input:not(textarea), main .ui-select, main .primary-button, main .reset-button, main .page-header .segmented-control',
         ),
       ]
         // Rows and tab bars reuse button styles with their own geometry; only standalone controls share the height.
-        .filter(element => element.getBoundingClientRect().height > 0 && !element.closest('nav, .knowledge-topic-list, .lesson-navigation'))
+        // A header's switch is one control: the whole switch is measured, not the buttons inside it.
+        .filter(
+          element =>
+            element.getBoundingClientRect().height > 0 &&
+            !element.closest('nav, .knowledge-topic-list, .lesson-navigation') &&
+            !element.parentElement!.closest('.page-header .segmented-control'),
+        )
         .map(element => Math.round(element.getBoundingClientRect().height))
       return {
         h1Left: Math.round(h1.getBoundingClientRect().left),
@@ -503,5 +509,30 @@ test('every page shares one frame, type scale, and control height', async ({ pag
     expect(frame.h1Left, `${route} heading aligns with section tabs`).toBe(frame.tabLeft)
     expect(frame.size, `${route} page title size`).toBe('32px')
     for (const height of frame.controls) expect(height, `${route} control height`).toBe(40)
+  }
+})
+
+test('the work starts near the top of every page, and the title holds its place between them', async ({ page }) => {
+  for (const [width, height, limit] of [
+    [1440, 900, 200],
+    [390, 844, 300],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const tops = new Set<number>()
+    for (const route of ['home', 'paths', 'practice', 'knowledge', 'projects', 'progress', 'skillmap', 'history', 'notebook']) {
+      await page.goto(`/#/${route}`)
+      const header = page.locator('main .page-header')
+      await expect(header).toBeVisible()
+      await expect(page.locator('.page-loading, .page-loading-status')).toHaveCount(0)
+      // Layout positions, so a page still sliding in does not shift the reading.
+      const box = await header.evaluate(element => {
+        const top = (node: HTMLElement | null): number => (node ? node.offsetTop + top(node.offsetParent as HTMLElement | null) : 0)
+        return { title: top(element.querySelector('h1')), bottom: top(element as HTMLElement) + (element as HTMLElement).offsetHeight }
+      })
+      tops.add(box.title)
+      expect(box.bottom, `${route} header at ${width}`).toBeLessThan(limit)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true)
+    }
+    expect(Math.max(...tops) - Math.min(...tops), `title positions at ${width}`).toBeLessThanOrEqual(1)
   }
 })

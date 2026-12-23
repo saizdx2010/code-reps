@@ -43,7 +43,6 @@ export function SkillsSwitch({ view }: { view: 'progress' | 'skillmap' }) {
 
 type PracticeAction = { title: string; reason: string; label: string; open: () => void }
 type Props = {
-  profileName: string
   history: PortableRecord[]
   now: number
   onManageProfiles?: () => void
@@ -65,7 +64,7 @@ type Props = {
 }
 
 export function ProgressPage(props: Props) {
-  const { profileName, history, now, onOpenPath, progress, recommendation, dueReviews, onOpenRep, onReviewRep } = props
+  const { history, now, onOpenPath, progress, recommendation, dueReviews, onOpenRep, onReviewRep } = props
   // Worked out once per saved history and clock tick, not on every render of the restore controls below.
   const summary = useMemo(() => profileProgress(history, new Date(now)), [history, now])
   const week = useMemo(() => weekProgress(history, props.weeklyTarget, new Date(now)), [history, props.weeklyTarget, now])
@@ -103,8 +102,7 @@ export function ProgressPage(props: Props) {
     <main className="progress-main">
       <PageHeader
         title="Skills"
-        eyebrow={`${profileName} · local profile`}
-        description="What you have practiced, what stayed with you, and what is due."
+        description="What you practiced, what stayed, and what is due."
         actions={<SkillsSwitch view="progress" />}
       />
       {props.restore.receipt && (

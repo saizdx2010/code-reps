@@ -176,7 +176,9 @@ export function PracticeCatalog(props: Props) {
         description={`${reps.length} reps in ${catalogAreas.length} areas. Pick a topic, then a rep.`}
         actions={
           <div className="catalog-search">
-            <label htmlFor="catalog-query">Find a rep</label>
+            <label htmlFor="catalog-query" className="visually-hidden">
+              Find a rep
+            </label>
             <Input
               id="catalog-query"
               type="search"

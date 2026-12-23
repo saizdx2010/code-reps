@@ -316,7 +316,6 @@ export function AppRoutes(props: Props) {
       return (
         <Suspense fallback={<RouteLoading title="Skills" status="Opening your skills…" className="progress-main" />}>
           <ProgressPage
-            profileName={props.profileName}
             history={history}
             now={now}
             onManageProfiles={props.onManageProfiles}

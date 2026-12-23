@@ -357,6 +357,26 @@
   gap: 4px 24px;
   margin-bottom: 14px;
 }
+/* On a phone the goal link shares the title's line, and the counts take the next one. */
+@media (max-width: 700px) {
+  .trail-head .page-header > div:first-child {
+    display: contents;
+  }
+  .trail-head .page-header h1 {
+    flex: 1;
+  }
+  .trail-head .page-header-actions {
+    width: auto;
+  }
+  .trail-head .page-header-actions button {
+    min-height: 32px;
+    padding-block: 0;
+  }
+  .trail-head .page-header p {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
 .trail-head + .trail-aside + .trail-column .path-stages {
   margin-top: 14px;
 }

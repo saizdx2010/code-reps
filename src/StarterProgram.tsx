@@ -133,7 +133,7 @@ export function StarterProgramPage(props: Common & { fluency: ReturnType<typeof 
       <PageHeader
         back={{ label: 'Skills', onClick: () => goToView('progress') }}
         title="Your first 4 weeks"
-        description="A short starter program: a few reps from your goal track each week, then a look back."
+        description="A few goal-track reps a week, then a look back."
       />
       <dl className="week-review-facts starter-facts" aria-label="Program summary">
         {facts.map(fact => (

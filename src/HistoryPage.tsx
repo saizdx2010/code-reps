@@ -82,11 +82,7 @@ export function HistoryPage({ history, now, categories, journalTabs, openRep }: 
   }
   return (
     <main className="history-main">
-      <PageHeader
-        title="Attempt history"
-        description="Completed reps stay here so you can compare your thinking over time."
-        actions={journalTabs}
-      />
+      <PageHeader title="Attempt history" description="Compare your thinking over time." actions={journalTabs} />
       {/* Before the first completed rep there is nothing to search or filter, so only the empty state shows. */}
       {history.length === 0 ? (
         <EmptyState title="No completed attempts yet.">Finish a rep to save your first one here.</EmptyState>

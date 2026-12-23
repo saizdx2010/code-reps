@@ -127,7 +127,7 @@ export function PathsPage(props: Props) {
   }
   return (
     <main className="paths-main">
-      <PageHeader title="Choose a track" description="Every track grows from Foundations. Pick one to look inside." />
+      <PageHeader title="Choose a track" description="Every track grows from Foundations." />
       <div className="track-layout">
         <ul className="track-map" aria-label="Learning tracks">
           {branch(foundationsPathId)}
