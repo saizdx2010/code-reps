@@ -88,7 +88,7 @@ test('a missed lesson question comes back on Trail days later, blank, and a righ
   })
   await page.reload()
   await expect(page.getByText('A lesson question you missed is back for another try.')).toBeVisible()
-  await page.getByRole('button', { name: 'Revisit: Values, types, and functions' }).click()
+  await page.getByRole('button', { name: /^Revisit: Values, types, and functions/ }).click()
   await expect(page).toHaveURL(/#\/knowledge\/values$/)
   const tabs = page.getByRole('navigation', { name: 'Lesson sections' })
   await expect(tabs.getByRole('button', { name: 'Predict', exact: true })).toHaveAttribute('aria-current', 'location')

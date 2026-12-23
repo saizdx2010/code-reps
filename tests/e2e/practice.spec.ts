@@ -188,14 +188,14 @@ test('failed checks open one case at a time with keyboard access', async ({ page
   expect(checks!.width).toBeLessThanOrEqual(desk!.width)
 })
 
-test('a check whose code throws shows the input, the expected value, and the error', async ({ page }) => {
+test('a check whose code throws shows the error, the expected value, and the input', async ({ page }) => {
   await page.goto(route)
   await replaceCode(page, 'function mostFrequent(numbers: number[]): number | null { throw new Error("not written yet") }')
   await page.keyboard.press('ControlOrMeta+Enter')
   await expectChecksFinished(page.getByText(/^0 of \d+ checks passed$/))
   const open = page.locator('#checks-section .result-list details[open]')
   await expect(open).toHaveCount(1)
-  await expect(open.locator('.field-label')).toHaveText(['Input', 'Expected'])
+  await expect(open.locator('.field-label')).toHaveText(['Expected', 'Input'])
   await expect(open).toContainText('mostFrequent(')
   await expect(open).toContainText('Your code threw an error: not written yet')
   await expect(open.locator('.value-comparison')).toHaveCount(0)
@@ -275,10 +275,10 @@ test('lesson section navigation preserves predictions and opens self-review', as
 test('narrow path discovery selects a path without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/paths')
-  // A phone gets one Choose track menu instead of the card grid.
-  await expect(page.locator('.track-map')).toBeHidden()
+  // A phone gets the same map; the chosen track's details scroll into view below it.
   await chooseTrack(page, 'backend')
   await expect(page.locator('#path-title')).toHaveText('Backend')
+  await expect(page.getByRole('button', { name: 'Start track' })).toBeInViewport()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.reload()
   await expect(page.locator('#path-title')).toHaveText('Backend')
@@ -306,7 +306,7 @@ test('local profile progress is readable on narrow screens and links to the skil
   )
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Skills', exact: true })).toBeVisible()
-  await expect(page.locator('.page-eyebrow')).toHaveText('My learning · local profile')
+  await expect(page.getByRole('button', { name: 'Manage profiles' })).toHaveText('My learning')
   await expect(page.locator('.rhythm-week li')).toHaveCount(7)
   await page.locator('.practice-history > summary').click()
   await expect(page.locator('.practice-calendar')).toBeVisible()

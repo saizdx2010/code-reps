@@ -1,3 +1,4 @@
+import type { Check } from './rep-types.ts'
 import type { ResultTable, TestResult } from './runner.types'
 
 type CheckWorker = Pick<Worker, 'onmessage' | 'onmessageerror' | 'onerror' | 'postMessage' | 'terminate'>
@@ -14,6 +15,8 @@ type RunOptions = {
   onReady?: () => void
   /** The rep's content chunk, so the worker loads only that chunk. */
   source?: string
+  customCases?: Check[]
+  traceInput?: unknown[]
 }
 
 const isCell = (value: unknown) => value === null || typeof value === 'string' || typeof value === 'number'
@@ -144,7 +147,13 @@ export function startCheckRun(code: string, repId: string, options: RunOptions):
           : 'The checker could not load in time. Your code is still here; try running the checks again.',
       )
     }, 30000)
-    worker.postMessage(options.source ? { code, repId, source: options.source } : { code, repId })
+    worker.postMessage({
+      code,
+      repId,
+      ...(options.source && { source: options.source }),
+      ...(options.traceInput && { traceInput: options.traceInput }),
+      ...(options.customCases && { customCases: options.customCases }),
+    })
   } catch {
     dispose()
     options.onError('The checks could not start. Your code is still here; try running them again.')

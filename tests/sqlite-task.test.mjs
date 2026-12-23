@@ -566,3 +566,26 @@ test('an unfinished report transaction is rejected rather than counted as unchan
   const open = reportSql.replace('function spendReport(db, minimumCents) {', "function spendReport(db, minimumCents) {\n  db.run('BEGIN')")
   assert.ok(report(open).every(row => !row.passed))
 })
+
+test('the seat API checks reject replay, validation and transaction mistakes in separate modules', async () => {
+  const { seatApiSolution } = await import('./fixtures/sqlite-solution.mjs')
+  const { decodeFiles, encodeFiles } = await import('../src/project-files.ts')
+  const id = 'project-seat-api'
+  const project = decodeFiles(seatApiSolution)
+  const runProject = code => runAsyncRep(code, id, () => new SQL.Database())
+  assert.equal(
+    (await runProject(repById(id).starter)).some(result => !result.passed),
+    true,
+  )
+  for (const [name, before, after, failed] of [
+    ['handler.ts', '!Number.isInteger(seats)', 'false', 'Fractional quantity'],
+    ['handler.ts', 'seats > 6', 'seats >= 6', 'Six seats and a token with significant spaces'],
+    ['store.ts', 'if (prior)', 'if (false)', 'A sold-out retry returns the original booking'],
+    ['store.ts', 'prior[0] !== eventId || ', '', 'Token conflict before missing event'],
+    ['store.ts', "db.run('ROLLBACK')", "db.run('COMMIT')", 'Rejected insert restores every seat'],
+  ]) {
+    const files = { ...project.files, [name]: project.files[name].replace(before, after) }
+    const results = await runProject(encodeFiles({ ...project, files }))
+    assert.equal(results.find(row => row.name === failed)?.passed, false, failed)
+  }
+})

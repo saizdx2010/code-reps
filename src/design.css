@@ -18,7 +18,7 @@
   top: 12px;
 }
 .topbar {
-  height: 68px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -215,7 +215,7 @@ kbd {
   max-width: var(--page-width);
   margin: 0 auto;
   padding: 0 var(--page-gutter);
-  min-height: 58px;
+  min-height: 46px;
 }
 .section-nav {
   gap: 24px;
@@ -226,7 +226,7 @@ kbd {
 .section-nav button {
   position: relative;
   flex: none;
-  min-height: 52px;
+  min-height: 44px;
   padding: 10px 0;
   border: 0;
   color: var(--muted);
@@ -291,7 +291,7 @@ kbd {
 main {
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: 32px var(--page-gutter) 64px;
+  padding: 22px var(--page-gutter) 64px;
 }
 .home-label,
 .field-label,
@@ -506,17 +506,6 @@ main {
 .continue-panel :focus-visible {
   outline-color: var(--feature-text);
 }
-.continue-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  color: var(--feature-muted);
-  font-size: 13px;
-}
-.continue-status > span {
-  padding-left: 16px;
-  border-left: 1px solid var(--feature-border);
-}
 .starting-point-settings {
   margin-top: 20px;
 }
@@ -569,31 +558,6 @@ main {
 .filter-bar .text-button {
   min-height: var(--control-height);
 }
-.path-overview {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  margin-top: 20px;
-  padding: 22px 24px 26px;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.path-overview h2 {
-  margin-bottom: 0;
-  font-size: var(--type-feature);
-}
-.path-overview p {
-  max-width: 60ch;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.path-overview .primary-button {
-  flex: none;
-}
 .path-select {
   display: grid;
   gap: 8px;
@@ -605,48 +569,11 @@ main {
 .path-select .ui-select-control {
   min-width: 0;
 }
-.path-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 8px;
-}
-.path-choices button {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-}
-.path-choices button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 /* Selected surfaces use the stronger text colour for secondary copy so it keeps 4.5:1 contrast. */
-.path-choices button[aria-pressed='true'] :is(span, small),
 .starting-options button[aria-pressed='true'] span,
 .starting-options button:hover span,
 .list-row > button[aria-current='step'] small {
   color: var(--feature-muted);
-}
-.path-choices strong {
-  font-size: 16px;
-  font-weight: 600;
-}
-.path-choices span,
-.path-choices small {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.path-choices small {
-  margin-top: auto;
-  font-size: 13px;
 }
 .path-introduction {
   display: grid;
@@ -671,17 +598,6 @@ main {
 .path-introduction-example pre {
   margin: 0 0 14px;
   background: var(--surface);
-}
-.path-progress {
-  height: 4px;
-  border-radius: var(--radius-control);
-  overflow: hidden;
-  background: var(--border);
-}
-.path-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
 }
 .path-stages {
   margin-top: 24px;
@@ -1000,13 +916,6 @@ footer {
   font-size: 14px;
   font-weight: 550;
 }
-.workspace-category {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .workspace-actions {
   order: 2;
   display: flex;
@@ -1014,7 +923,6 @@ footer {
   gap: 8px;
   flex: none;
 }
-.workspace-header .reset-button,
 .workspace-options > summary {
   min-height: 36px;
   padding: 6px 12px;
@@ -1315,6 +1223,24 @@ footer {
 .panel-heading h2 {
   font-size: var(--type-feature);
   margin: 0;
+}
+/* The brief's heading row: its title, the glossary, then one quiet line of facts about the rep. */
+.panel-heading:has(> .brief-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.brief-meta {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 .task-panel > p {
   font-size: 16px;
@@ -2268,6 +2194,32 @@ footer {
 .result-list.is-stale .check-outcome {
   opacity: 0.55;
 }
+.checks-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* The practice tools share the drawer's top row, so results start right under it. */
+.checks-tools {
+  display: flex;
+  gap: 8px 24px;
+  margin-left: auto;
+  padding: 0 16px;
+}
+.checks-tools .text-button {
+  min-height: var(--control-height);
+  font-size: 13px;
+}
+.checks-tools:empty {
+  display: none;
+}
+.checks-toggle[aria-expanded='true']:has(+ .checks-tools:not(:empty)) {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 8px;
+  width: auto;
+}
 .checks-toggle {
   display: flex;
   justify-content: space-between;
@@ -2340,6 +2292,12 @@ footer {
   flex: 1;
   min-width: 0;
 }
+.result-list li:has(> .status-chip) {
+  flex-wrap: wrap;
+}
+.result-list li:has(> .status-chip) > div {
+  flex-basis: min(180px, 75%);
+}
 .result-list summary {
   cursor: pointer;
   font-weight: 550;
@@ -2360,17 +2318,6 @@ footer {
 .result-list .field-label {
   margin-top: 14px;
   font-size: var(--type-meta);
-}
-.value-comparison {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.value-comparison > div {
-  min-width: 0;
-}
-.value-comparison .diff-line {
-  background: var(--accent-soft);
 }
 /* Predict, then run: optional calls before a run, judged once after it. Practice only, never saved. */
 .call-overall {
@@ -2424,33 +2371,18 @@ footer {
   font-weight: 600;
 }
 .call-intro,
-.call-verdict {
+.call-verdict,
+.check-progress {
   margin: 0 0 10px;
   font-size: 13px;
 }
-.call-verdict {
+.call-verdict,
+.check-progress {
   padding: 8px 12px;
   border-radius: var(--radius-control);
   background: var(--surface-2);
   color: var(--text);
   font-weight: 600;
-}
-/* A failed check's difference in one sentence, beside the marked line: words, never colour alone. */
-.result-list .value-difference {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 12px 0 4px;
-  padding: 8px 12px;
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-control);
-  background: var(--warning-soft);
-  color: var(--warning);
-  font-weight: 600;
-}
-.result-list .value-difference .ui-icon {
-  flex: none;
-  margin-top: 2px;
 }
 /* SQLite checks: expected and received rows as small tables on the desk. Differences carry words, not colour alone. */
 .sql-comparison {
@@ -3147,10 +3079,9 @@ dialog.preview-inline {
 @media (max-width: 900px) {
   .topbar {
     height: auto;
-    min-height: 100px;
-    padding: 12px 22px 0;
+    padding: 8px 22px 0;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px 8px;
   }
   .topbar .top-nav {
     order: 3;
@@ -3184,9 +3115,8 @@ dialog.preview-inline {
     --page-gutter: 22px;
   }
   .section-bar {
-    min-height: 58px;
     flex-wrap: wrap;
-    gap: 0 20px;
+    gap: 0 16px;
   }
   .section-nav {
     gap: 20px;
@@ -3195,7 +3125,7 @@ dialog.preview-inline {
     padding: 8px 0;
   }
   main {
-    padding-top: 28px;
+    padding-top: 20px;
     padding-bottom: 48px;
   }
   .practice-main {
@@ -3205,9 +3135,6 @@ dialog.preview-inline {
   }
   .workspace-title {
     flex-basis: 100%;
-  }
-  .workspace-category {
-    display: none;
   }
   .workspace-actions {
     flex: 1 1 auto;
@@ -3280,9 +3207,6 @@ dialog.preview-inline {
   .reflection-section {
     padding: 24px;
   }
-  .path-choices {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .evidence-list li {
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 8px 16px;
@@ -3331,20 +3255,11 @@ dialog.preview-inline {
   :root {
     --page-gutter: 18px;
   }
-  .section-bar .save-status {
-    width: 100%;
-    padding-top: 4px;
-    padding-bottom: 10px;
-  }
   .section-nav {
-    width: 100%;
-    gap: 22px;
-  }
-  .section-nav button {
-    min-height: 44px;
+    gap: 20px;
   }
   main {
-    padding-top: 26px;
+    padding-top: 14px;
     padding-bottom: 42px;
   }
   .starting-options {
@@ -3373,13 +3288,6 @@ dialog.preview-inline {
     flex-basis: 100%;
     max-width: none;
   }
-  .path-overview {
-    align-items: start;
-    flex-direction: column;
-    gap: 14px;
-    padding: 22px;
-  }
-  .path-choices,
   .path-introduction {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3437,17 +3345,13 @@ dialog.preview-inline {
   .workspace-actions {
     display: contents;
   }
-  /* Phone header: back link and tools on one row, the title on the next, then one quiet line of chips and save state. */
+  /* Phone header: back link and tools on one row, the title on the next, with the save state between them. */
   .workspace-header {
     gap: 6px;
   }
   .breadcrumb-link {
     order: 1;
     border-right: 0;
-  }
-  .workspace-actions > .reset-button {
-    order: 2;
-    margin-left: auto;
   }
   .workspace-options {
     order: 3;
@@ -3465,8 +3369,8 @@ dialog.preview-inline {
     padding-inline: 8px;
   }
   .workspace-actions .workspace-save-status {
-    order: 6;
-    flex: 1 1 auto;
+    order: 2;
+    flex: 1 1 0;
     font-size: var(--type-meta);
     text-align: right;
     white-space: nowrap;
@@ -3530,7 +3434,6 @@ dialog.preview-inline {
   .editor-top {
     padding: 8px 14px;
   }
-  .value-comparison,
   .sql-comparison-tables {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -3763,21 +3666,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   scrollbar-color: var(--border-strong) var(--bg);
 }
 
-.profile-summary {
-  flex-wrap: wrap;
-}
-.profile-summary dt small {
-  display: block;
-  min-height: 1.4em;
-  margin-top: 8px;
-  font-size: var(--type-meta);
-  line-height: 1.4;
-}
-.profile-summary dd small {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
-}
 .profile-badges {
   margin: 32px 0 40px;
 }
@@ -4251,7 +4139,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
 
 /* No trailing divider after the last item of a bordered list. */
 .result-list li:last-child,
-.history-list > li:last-child,
 .utility-dialog .glossary-list > div:last-child {
   border-bottom: 0;
 }
@@ -4333,12 +4220,16 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   border-top: 1px solid var(--border);
 }
 .journey-groups .progress-heading {
-  padding: 14px 4px 14px 12px;
+  padding: 14px 12px;
 }
 .journey-groups .progress-heading h2 {
   font-size: var(--type-card);
 }
-/* Each journey's three rungs, connected, with the label under each marker. */
+/* Each journey's three rungs, connected, after the name of the rung it has reached. */
+.journey-stage {
+  color: var(--muted);
+  font-size: 14px;
+}
 .journey-markers {
   display: flex;
   flex-wrap: nowrap;
@@ -4349,10 +4240,7 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   display: inline-grid;
   align-items: center;
   justify-items: center;
-  gap: 2px;
-  width: 74px;
-  color: var(--muted);
-  font-size: var(--type-meta);
+  width: 44px;
 }
 .journey-markers > span + span::after {
   content: '';
@@ -4392,10 +4280,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   color: var(--feature-text);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--feature) 55%, transparent);
 }
-.journey-markers small {
-  color: var(--muted);
-  font-size: var(--type-meta);
-}
 .progress-main .progress-quiet-links {
   display: flex;
   flex-wrap: wrap;
@@ -4409,9 +4293,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   .progress-next {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-  }
-  .journey-markers > span {
-    width: 70px;
   }
 }
 

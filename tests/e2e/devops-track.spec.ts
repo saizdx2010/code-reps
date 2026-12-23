@@ -4,24 +4,17 @@ import { chooseTrack, expectChecksFinished, replaceCode } from './helpers'
 
 const tracks = ['Problem solving', 'Pattern Recognition', 'Frontend', 'SQL', 'Backend', 'DevOps']
 
-test('DevOps is the last track card, builds on Backend, and opens its trail', async ({ page }) => {
+test('DevOps grows from Backend on the track map and opens its trail', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/#/paths')
-  // Every track card is in view on a wide screen; there is no menu to open.
-  await expect(page.getByRole('combobox', { name: 'Choose track', exact: true })).toBeHidden()
-  const cards = page.locator('.track-group .path-choices > button')
-  await expect(cards.locator('strong')).toHaveText(tracks)
-  const devops = cards.filter({ has: page.locator('strong', { hasText: /^DevOps$/ }) })
+  const map = page.getByRole('list', { name: 'Learning tracks' })
+  await expect(map.locator('strong')).toHaveText(['Foundations', ...tracks])
+  const devops = map.getByRole('button', { name: /^DevOps/ })
   await expect(devops).toContainText('Read CI output, ship with rollouts and health checks, and keep a service observable.')
-  await expect(devops.locator('small')).toContainText('· Builds on Backend')
-  // Six cards fill the three-column grid: DevOps sits beside Backend on the second row. Measure after the cards' arrival motion.
-  await cards.evaluateAll(elements =>
-    Promise.all(elements.flatMap(element => element.getAnimations()).map(animation => animation.finished)),
-  )
-  const backendBox = (await cards.nth(4).boundingBox())!
-  const devopsBox = (await devops.boundingBox())!
-  expect(Math.abs(devopsBox.y - backendBox.y)).toBeLessThan(2)
-  expect(devopsBox.x).toBeGreaterThan(backendBox.x)
+  await expect(devops).toContainText('Builds on Backend')
+  // The map nests each track under the one it builds on: Foundations, SQL, Backend, DevOps.
+  await expect(map.locator('li li li li button')).toHaveCount(1)
+  await expect(map.locator('li li li li button')).toContainText('DevOps')
   await devops.click()
   await expect(page.locator('#path-title')).toHaveText('DevOps')
   await expect(page.locator('.path-stage').first()).toContainText('Read CI output')
@@ -34,7 +27,7 @@ test('the DevOps trail ends with its own-machine project, which opens expanded i
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/#/paths')
   await page
-    .locator('.path-choices')
+    .locator('.track-map')
     .getByRole('button', { name: /^DevOps/ })
     .click()
   const last = page.locator('.trail-stage').last()

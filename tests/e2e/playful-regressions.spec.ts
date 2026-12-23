@@ -84,7 +84,7 @@ test('Today set: starting a warm-up ends an abandoned set', async ({ page }) => 
     [record('make-arrays', 9), record('sum-positive-numbers', 6), record('count-words', 4)],
   )
   await page.reload()
-  await page.getByRole('region', { name: 'Quick warm-up' }).getByRole('button', { name: 'Start warm-up' }).click()
+  await page.getByRole('button', { name: /^Quick warm-up/ }).click()
   await expect(page.locator('.workspace-header')).toContainText('Warm-up · 1 of 3')
   await expect(page.locator('.workspace-header')).not.toContainText('Set ·')
   expect(await page.evaluate(() => sessionStorage.getItem('code-reps:ui:default:today-set'))).toBe('')

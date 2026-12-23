@@ -17,11 +17,13 @@ export type TodayItem = {
 /**
  * Today's plan: one new rep and up to two due reviews. An item is done when an attempt for it was completed today, so
  * the plan is recalculated from saved attempts rather than stored, and starts again at local midnight. Nothing is locked.
+ * `lead` is the rep Trail puts first (the learner's own choice, or the recommendation): it always has a place in the plan.
  */
 export function todayPlan(
   history: PortableRecord[],
   plan: { next: PracticeAction | null; recommended: PracticeAction | null; due: PracticeAction[] },
   now = new Date(),
+  lead = plan.next,
 ) {
   const today = dayNumber(now)
   const kinds = attemptKinds(history, now)
@@ -34,14 +36,20 @@ export function todayPlan(
   const dueIds = new Set(plan.due.map(action => action.repId))
   const items: TodayItem[] = []
   const [newDone] = doneIds('new')
-  const fresh = [plan.next, plan.recommended].find(action => action && action.mode !== 'review' && !dueIds.has(action.repId))
+  // A rep finished today is never offered again the same day, even while it still lacks a hint-free attempt.
+  const finishedToday = new Set(doneToday.map(record => record.repId))
+  const fresh = [lead, plan.next, plan.recommended].find(action => action && !dueIds.has(action.repId) && !finishedToday.has(action.repId))
   if (newDone) items.push({ repId: newDone, kind: 'new', done: true })
-  else if (fresh) items.push({ repId: fresh.repId, kind: 'new', done: false, action: fresh })
+  else if (fresh) {
+    // Trying a finished rep again is a review, which is also how its attempt will count.
+    const again = fresh.mode === 'retry' || fresh.mode === 'review'
+    items.push({ repId: fresh.repId, kind: again ? 'review' : 'new', done: false, action: fresh })
+  }
   const reviews: TodayItem[] = doneIds('review')
     .filter(repId => repId !== newDone)
     .slice(0, todayReviewLimit)
     .map(repId => ({ repId, kind: 'review', done: true }))
-  for (const action of plan.due) {
+  for (const action of [...plan.due].sort((a, b) => Number(b.repId === lead?.repId) - Number(a.repId === lead?.repId))) {
     if (reviews.length >= todayReviewLimit) break
     if (!reviews.some(item => item.repId === action.repId) && !items.some(item => item.repId === action.repId))
       reviews.push({ repId: action.repId, kind: 'review', done: false, action })
@@ -54,8 +62,8 @@ export function todayPlan(
     complete: items.length > 0 && done === items.length,
     /** Due reviews beyond the plan, for a quiet "see all" link. */
     moreDue: plan.due.filter(action => !items.some(item => item.repId === action.repId)).length,
-    /** A lone, untouched new rep only repeats the next-practice panel, so the plan stays hidden. */
-    shown: items.length > 1 || done > 0 || items.some(item => item.kind === 'review'),
+    /** With nothing finished and nothing after the lead rep, the plan would only repeat it, so it stays hidden. */
+    shown: done > 0 || items.some(item => item.repId !== lead?.repId),
   }
 }
 

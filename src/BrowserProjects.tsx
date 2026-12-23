@@ -65,30 +65,32 @@ export function BrowserProjects({ openRep, recordReflection }: Props) {
         </div>
         <p>Preparation checks cover those reps, not your external application.</p>
       </details>
-      <section>
-        <h4>Detailed requirements</h4>
-        <ol>
-          {project.requirements.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ol>
-      </section>
-      <section>
-        <h4>Examples and boundaries</h4>
-        <ul>
-          {project.examples.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </section>
-      <section>
-        <h4>Tests and debugging</h4>
-        <ul>
-          {project.verification.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </section>
+      <div className="project-body">
+        <section>
+          <h4>Detailed requirements</h4>
+          <ol>
+            {project.requirements.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ol>
+        </section>
+        <section>
+          <h4>Examples and boundaries</h4>
+          <ul>
+            {project.examples.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h4>Tests and debugging</h4>
+          <ul>
+            {project.verification.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </section>
+      </div>
       <details className="project-review">
         <summary>Final self-review</summary>
         <ul>
@@ -113,32 +115,34 @@ export function BrowserProjects({ openRep, recordReflection }: Props) {
   return (
     <section className="project-section" aria-labelledby="own-machine-heading">
       <h2 id="own-machine-heading">Build on your own machine</h2>
-      <InfoNote label="How these projects count">
-        <p>
-          Three browser-app levels in plain TypeScript and the DOM, then the DevOps track's finale: containerize a service you wrote and add
-          CI. Open any project; readiness guidance is optional.
-        </p>
-        <p>
-          You use your own tools and documentation, write your own tests, and record the results in a self-review note. Code Reps never
-          builds, runs, or checks these projects; that note is learner-reported evidence, kept apart from checked reps and from Independent
-          and Retained skills.
-        </p>
-      </InfoNote>
-      {/* Both notes under this heading are the same quiet disclosure: what counts, then how to set up. */}
-      <InfoNote label="Set up your local project">
-        <h4>For the browser app</h4>
-        <ol>
-          {externalSetup.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ol>
-        <h4>For the service</h4>
-        <ol>
-          {serviceProjectSetup.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ol>
-      </InfoNote>
+      <div className="project-notes">
+        <InfoNote label="How these projects count">
+          <p>
+            Three browser-app levels in plain TypeScript and the DOM, then the DevOps track's finale: containerize a service you wrote and
+            add CI. Open any project; readiness guidance is optional.
+          </p>
+          <p>
+            You use your own tools and documentation, write your own tests, and record the results in a self-review note. Code Reps never
+            builds, runs, or checks these projects; that note is learner-reported evidence, kept apart from checked reps and from
+            Independent and Retained skills.
+          </p>
+        </InfoNote>
+        {/* Both notes under this heading are the same quiet disclosure: what counts, then how to set up. */}
+        <InfoNote label="Set up your local project">
+          <h4>For the browser app</h4>
+          <ol>
+            {externalSetup.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ol>
+          <h4>For the service</h4>
+          <ol>
+            {serviceProjectSetup.map(point => (
+              <li key={point}>{point}</li>
+            ))}
+          </ol>
+        </InfoNote>
+      </div>
       {[...browserProjects, ...serviceProjects].map(overview)}
     </section>
   )

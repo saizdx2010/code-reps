@@ -1,4 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
+import type { Rep } from './rep-types.ts'
+import { Button } from './Button'
+import { Select } from './Input'
+import { debugQuestion, passingExamples } from './debug-check.ts'
 import { Icon } from './Icon'
 import type { ResultTable, TestResult } from './runner.types'
 import { describeDifference } from './value-diff.ts'
@@ -40,21 +44,14 @@ function ValueDifference({ value, other }: { value: string; other: string }) {
   )
 }
 
-/** The input, expected and actual values, and message for one failed check. */
-export function FailedCheck({ result, stale }: { result: TestResult; stale: boolean }) {
+/** What went wrong, the expected and actual values, and the input for one failed check. */
+type FailureProps = { result: TestResult; stale: boolean; rep?: Rep; results: TestResult[] }
+
+export function FailedCheck({ result, stale, rep, results }: FailureProps) {
   return (
     <>
       <summary>{result.name}</summary>
-      {result.input?.startsWith('Starting data: ') ? (
-        <p className="sql-starting">{result.input}</p>
-      ) : (
-        result.input && (
-          <div>
-            <span className="field-label">Input</span>
-            <pre>{result.input}</pre>
-          </div>
-        )
-      )}
+      {result.input?.startsWith('Starting data: ') && <p className="sql-starting">{result.input}</p>}
       {!!result.tables?.length && (
         <Suspense fallback={<p className="utility-note">Loading the row comparison…</p>}>
           {result.tables.map(table => (
@@ -67,9 +64,19 @@ export function FailedCheck({ result, stale }: { result: TestResult; stale: bool
           <SqlPlan lines={result.plan} />
         </Suspense>
       )}
-      {/* Code that threw returned nothing to compare: show what was expected, then the error itself. */}
+      {/* What went wrong comes first, in one sentence; then the values, then the call that produced them. */}
+      {/* SQLite checks compare rows in their own tables, so only plain values get a sentence. */}
+      {result.expected !== undefined && result.actual !== undefined && !result.tables?.length && (
+        <DifferenceNote expected={result.expected} actual={result.actual} />
+      )}
+      {result.message &&
+        (!result.tables?.length || result.plan) &&
+        !(result.expected !== undefined && result.message.startsWith('Expected ')) && (
+          <p className={result.actual === undefined && !result.tables?.length ? 'value-error' : undefined}>{result.message}</p>
+        )}
+      {/* Code that threw returned nothing to compare, so only the expected value follows the error. */}
       {result.expected !== undefined && result.actual === undefined && (
-        <div>
+        <div className="check-input">
           <span className="field-label">Expected</span>
           <pre>{result.expected}</pre>
         </div>
@@ -86,14 +93,13 @@ export function FailedCheck({ result, stale }: { result: TestResult; stale: bool
           </div>
         </div>
       )}
-      {/* SQLite checks compare rows in their own tables, so only plain values get a sentence. */}
-      {result.expected !== undefined && result.actual !== undefined && !result.tables?.length && (
-        <DifferenceNote expected={result.expected} actual={result.actual} />
+      {result.input && !result.input.startsWith('Starting data: ') && (
+        <div className="check-input">
+          <span className="field-label">Input</span>
+          <pre>{result.input}</pre>
+        </div>
       )}
-      {result.message &&
-        (!result.tables?.length || result.plan) &&
-        !(result.expected !== undefined && result.message.startsWith('Expected ')) && <p>{result.message}</p>}
-      {!stale && <p className="utility-note">Trace this input through your code, then try again.</p>}
+      {!stale && <DebugHelp result={result} rep={rep} results={results} />}
     </>
   )
 }
@@ -101,10 +107,46 @@ export function FailedCheck({ result, stale }: { result: TestResult; stale: bool
 /** The difference in one sentence, beside the marked lines: words, never colour alone. */
 function DifferenceNote({ expected, actual }: { expected: string; actual: string }) {
   const difference = describeDifference(expected, actual)
-  return difference ? (
-    <p className="value-difference">
-      <Icon name="info" />
-      <span>{difference}</span>
-    </p>
-  ) : null
+  return difference ? <p className="value-difference">{difference}</p> : null
+}
+
+function DebugHelp({ result, rep, results }: Omit<FailureProps, 'stale'>) {
+  const [open, setOpen] = useState(false)
+  const [selected, setSelected] = useState('')
+  const panel = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (open) panel.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [open])
+  const examples = open ? passingExamples(rep, results) : []
+  const example = examples.find(check => check.name === selected) ?? examples[0]
+  return (
+    <div className="debug-help" ref={panel}>
+      <Button variant="text" aria-expanded={open} onClick={() => setOpen(!open)}>
+        Help me debug <Icon name="chevron" />
+      </Button>
+      {open && (
+        <>
+          <p>{debugQuestion(result, rep)}</p>
+          {example && rep && (
+            <>
+              <label>
+                Compare with a passing check
+                <Select value={example.name} onChange={event => setSelected(event.target.value)}>
+                  {examples.map(check => (
+                    <option key={check.name}>{check.name}</option>
+                  ))}
+                </Select>
+              </label>
+              <pre>
+                {rep.functionName}({example.input.map(value => JSON.stringify(value)).join(', ')}){'\n'}Expected{' '}
+                {JSON.stringify(example.expected)}
+              </pre>
+              <p>Where do the two inputs first take different paths through your code?</p>
+            </>
+          )}
+          <p>Make one change. Predict which checks will pass, then run them again.</p>
+        </>
+      )}
+    </div>
+  )
 }

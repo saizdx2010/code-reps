@@ -66,7 +66,7 @@ for (const width of [1280, 390]) {
     await page.goBack()
     await firstStage.locator('button[aria-current="step"]').click()
     await expect(page).toHaveURL(/practice\/declare-variables/)
-    await expect(page.locator('.workspace-title')).toContainText('Beginner')
+    await expect(page.locator('.brief-meta')).toContainText('Beginner')
     await page.goto('/#/paths')
     await chooseTrack(page, 'algorithms-data-structures')
     const covered = page.locator('.path-stage').filter({ hasText: 'Covered in Foundations' }).first()

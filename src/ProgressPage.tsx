@@ -43,7 +43,6 @@ export function SkillsSwitch({ view }: { view: 'progress' | 'skillmap' }) {
 
 type PracticeAction = { title: string; reason: string; label: string; open: () => void }
 type Props = {
-  profileName: string
   history: PortableRecord[]
   now: number
   onManageProfiles?: () => void
@@ -65,7 +64,7 @@ type Props = {
 }
 
 export function ProgressPage(props: Props) {
-  const { profileName, history, now, onOpenPath, progress, recommendation, dueReviews, onOpenRep, onReviewRep } = props
+  const { history, now, onOpenPath, progress, recommendation, dueReviews, onOpenRep, onReviewRep } = props
   // Worked out once per saved history and clock tick, not on every render of the restore controls below.
   const summary = useMemo(() => profileProgress(history, new Date(now)), [history, now])
   const week = useMemo(() => weekProgress(history, props.weeklyTarget, new Date(now)), [history, props.weeklyTarget, now])
@@ -103,8 +102,7 @@ export function ProgressPage(props: Props) {
     <main className="progress-main">
       <PageHeader
         title="Skills"
-        eyebrow={`${profileName} · local profile`}
-        description="What you have practiced, what stayed with you, and what is due."
+        description="What you practiced, what stayed, and what is due."
         actions={<SkillsSwitch view="progress" />}
       />
       {props.restore.receipt && (
@@ -161,70 +159,48 @@ export function ProgressPage(props: Props) {
               onDismiss={() => setNudgeSkipped(today)}
             />
           )}
-          <dl className="progress-summary profile-summary" aria-label="Practice summary">
-            <div className="progress-days practice-rhythm">
-              <dt className="visually-hidden">Practice rhythm</dt>
-              <dd>
-                <PracticeRhythm
-                  summary={summary}
-                  week={week}
-                  onWeeklyTarget={props.onWeeklyTarget}
-                  completed={
-                    <p className="rhythm-stat">
-                      <b>{summary.completedReps}</b>
-                      <span>Completed reps</span>
-                      <small>
-                        {/* Ready reviews lead the page above; when none is ready, this says when the next one opens. */}
-                        {!dueReviews.length && nextRecall
-                          ? `Next review opens ${formatDate(nextRecall)}`
-                          : `${summary.attempts} ${plural(summary.attempts, 'attempt')} in all`}
-                      </small>
-                    </p>
-                  }
-                />
-                <details className="practice-history">
-                  <summary>
-                    Last 12 weeks
-                    <Icon name="chevron" />
-                  </summary>
-                  <PracticeCalendar history={history} now={now} />
-                </details>
-              </dd>
-            </div>
-            <div className="skill-ladder">
-              <dt>
-                Skill ladder
-                <small>Each of the {progress.length} journey skills on its highest rung</small>
-              </dt>
-              <dd>
-                <span className="skill-ladder-bar" aria-hidden="true">
-                  {rungs.map(rung => (rung.count ? <span key={rung.id} data-rung={rung.id} style={{ flexGrow: rung.count }} /> : null))}
-                </span>
-                <ul className="skill-ladder-legend" aria-label="Skills on each rung">
-                  {rungs.map(rung => (
-                    <li key={rung.id} data-rung={rung.id}>
-                      <span>{rung.label}</span>
-                      <b>{rung.count}</b>
-                    </li>
-                  ))}
-                </ul>
-              </dd>
-            </div>
-          </dl>
-          <InfoNote>
-            <p>
-              The ladder goes Not started, Guided (a guided rep finished, hints allowed), Independent (a related rep solved without hints
-              after the guided one), then Retained (a fresh recall rep solved without hints after a break). Each skill is counted once, on
-              its highest rung. Checks show behavior; you review your writing. These records are not an overall coding score.
-            </p>
-            <p>
-              Finishing a rep or a review records a practice day. Days this week counts Monday to Sunday against the target you choose; a
-              missed day only matters if the week falls short, and a week that is still open never breaks your run of met weeks. A streak
-              counts practice days and carries over one missed day in any seven; two missed days in a row end it, and if you practiced
-              yesterday it stays active through today. Breaks are welcome; your milestones stay.
-            </p>
-          </InfoNote>
+          <section className="progress-summary profile-summary" aria-label="Practice summary">
+            <PracticeRhythm
+              summary={summary}
+              week={week}
+              onWeeklyTarget={props.onWeeklyTarget}
+              completed={
+                <p className="rhythm-stat">
+                  <b>{summary.completedReps}</b>
+                  <span>Completed reps</span>
+                  <small>
+                    {/* Ready reviews lead the page above; when none is ready, this says when the next one opens. */}
+                    {!dueReviews.length && nextRecall
+                      ? `Next review opens ${formatDate(nextRecall)}`
+                      : `${summary.attempts} ${plural(summary.attempts, 'attempt')} in all`}
+                  </small>
+                </p>
+              }
+            >
+              <details className="practice-history">
+                <summary>
+                  Last 12 weeks
+                  <Icon name="chevron" />
+                </summary>
+                <PracticeCalendar history={history} now={now} />
+              </details>
+            </PracticeRhythm>
+          </section>
           <h2 className="progress-skills-title">Your skill journeys</h2>
+          {/* One mark per skill, highest rung first, over the journeys it counts. */}
+          <div className="skill-ladder">
+            <span className="skill-marks" aria-hidden="true">
+              {rungs.flatMap(rung => Array.from({ length: rung.count }, (_, index) => <i key={rung.id + index} data-rung={rung.id} />))}
+            </span>
+            <ul className="skill-ladder-legend" aria-label="Skills on each rung">
+              {rungs.map(rung => (
+                <li key={rung.id} data-rung={rung.id}>
+                  <b>{rung.count}</b> <span>{rung.label}</span>
+                </li>
+              ))}
+            </ul>
+            <small>One mark for each of the {progress.length} journey skills</small>
+          </div>
           <div className="journey-groups">
             {/* Before any evidence, a list of every skill on its first rung says nothing; it stays folded behind its count. */}
             {groups.every(group => group.title === 'Not started') && (
@@ -242,6 +218,19 @@ export function ProgressPage(props: Props) {
               </ListGroup>
             ))}
           </div>
+          <InfoNote>
+            <p>
+              The ladder goes Not started, Guided (a guided rep finished, hints allowed), Independent (a related rep solved without hints
+              after the guided one), then Retained (a fresh recall rep solved without hints after a break). Each skill is counted once, on
+              its highest rung. Checks show behavior; you review your writing. These records are not an overall coding score.
+            </p>
+            <p>
+              Finishing a rep or a review records a practice day. Days this week counts Monday to Sunday against the target you choose; a
+              missed day only matters if the week falls short, and a week that is still open never breaks your run of met weeks. A streak
+              counts practice days and carries over one missed day in any seven; two missed days in a row end it, and if you practiced
+              yesterday it stays active through today. Breaks are welcome; your milestones stay.
+            </p>
+          </InfoNote>
           {finished.length > 0 && (
             <section className="finished-tracks" aria-labelledby="finished-tracks-title">
               <h2 id="finished-tracks-title" className="progress-skills-title">
@@ -365,6 +354,11 @@ function PracticeCalendar({ history, now }: { history: PortableRecord[]; now: nu
 }
 
 const dayKindText = { new: 'new practice', review: 'reviews only', rest: 'rest day, carried over', none: 'no practice' } as const
+const dayKeyText = {
+  new: 'Check: a new rep.',
+  review: 'Arrows: reviews only.',
+  rest: 'Dashed: a rest day the streak carried over.',
+} as const
 
 /**
  * The forgiving streak beside the last seven days. Reviews count as practice, and a single missed day can be carried
@@ -375,11 +369,14 @@ function PracticeRhythm({
   week: thisWeek,
   onWeeklyTarget,
   completed,
+  children,
 }: {
   summary: ReturnType<typeof profileProgress>
   week: ReturnType<typeof weekProgress>
   onWeeklyTarget: (days: number) => void
   completed: ReactNode
+  /** The longer record, folded under the week. */
+  children: ReactNode
 }) {
   const { currentStreak, longestStreak, restDays, recentDays, practiceDays, week } = summary
   const left = thisWeek.target - thisWeek.done
@@ -409,40 +406,47 @@ function PracticeRhythm({
           <small>{weekNote}</small>
         </p>
         {completed}
+        <label className="weekly-target">
+          <span>Weekly target</span>
+          <Select value={String(thisWeek.target)} onChange={event => onWeeklyTarget(Number(event.target.value))}>
+            {[1, 2, 3, 4, 5, 6, 7].map(days => (
+              <option key={days} value={days}>
+                {days} {plural(days, 'day')} a week
+              </option>
+            ))}
+          </Select>
+        </label>
       </div>
-      <label className="weekly-target">
-        <span>Weekly target</span>
-        <Select value={String(thisWeek.target)} onChange={event => onWeeklyTarget(Number(event.target.value))}>
-          {[1, 2, 3, 4, 5, 6, 7].map(days => (
-            <option key={days} value={days}>
-              {days} {plural(days, 'day')} a week
-            </option>
+      <div className="rhythm-days">
+        <ol className="rhythm-week" aria-label="The last seven days">
+          {week.map(day => (
+            <li key={day.date.toISOString()} data-kind={day.kind} data-today={day.today || undefined}>
+              <span className="rhythm-day" aria-hidden="true">
+                {day.kind === 'new' ? <Icon name="check" /> : day.kind === 'review' ? <Icon name="repeat" /> : null}
+              </span>
+              <small>
+                {day.today ? (
+                  'Today'
+                ) : (
+                  <>
+                    <span>{day.date.toLocaleDateString(undefined, { weekday: 'short' })}</span> <span>{day.date.getDate()}</span>
+                  </>
+                )}
+              </small>
+              <span className="visually-hidden">: {day.today && day.kind === 'none' ? 'not yet' : dayKindText[day.kind]}</span>
+            </li>
           ))}
-        </Select>
-      </label>
-      <ol className="rhythm-week" aria-label="The last seven days">
-        {week.map(day => (
-          <li key={day.date.toISOString()} data-kind={day.kind} data-today={day.today || undefined}>
-            <span className="rhythm-day" aria-hidden="true">
-              {day.kind === 'new' ? <Icon name="check" /> : day.kind === 'review' ? <Icon name="repeat" /> : null}
-            </span>
-            <small>
-              {day.today ? (
-                'Today'
-              ) : (
-                <>
-                  <span>{day.date.toLocaleDateString(undefined, { weekday: 'short' })}</span> <span>{day.date.getDate()}</span>
-                </>
-              )}
-            </small>
-            <span className="visually-hidden">: {day.today && day.kind === 'none' ? 'not yet' : dayKindText[day.kind]}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="rhythm-key">
-        Last seven days: {recentDays} practiced, {practiceDays} practice {plural(practiceDays, 'day')} in all. Check: a new rep. Arrows:
-        reviews only. Dashed: a rest day the streak carried over. Today fills in once you finish anything.
-      </p>
+        </ol>
+        <p className="rhythm-key">
+          Last seven days: {recentDays} practiced, {practiceDays} practice {plural(practiceDays, 'day')} in all.{' '}
+          {/* Only the marks on show this week need their meaning. */}
+          {(['new', 'review', 'rest'] as const)
+            .filter(kind => week.some(day => day.kind === kind))
+            .map(kind => dayKeyText[kind])
+            .join(' ')}
+        </p>
+        {children}
+      </div>
     </div>
   )
 }
@@ -533,12 +537,13 @@ function JourneyEvidence({ progress, onOpenRep, onReviewRep }: JourneyProps) {
           ? 'Independent practice recorded'
           : guided
             ? 'Next: solve a related problem without hints'
-            : 'Next: start with guided practice'
+            : `Starts with ${repTitle(journey.guided)}`
   const markers = [
     ['Guided', Boolean(guided)],
     ['Independent', Boolean(independent)],
     ['Retained', Boolean(retained)],
   ] as const
+  const started = Boolean(guided || independent || retained)
   const guidedHints = guided?.hintCount ? ` with ${guided.hintCount} ${plural(guided.hintCount, 'hint')}` : ' without hints'
   const guidedNote = guided ? `Completed ${formatDate(guided.completedAt)}${guidedHints}` : 'Start with a guided rep.'
   const recallNote = retained
@@ -555,23 +560,29 @@ function JourneyEvidence({ progress, onOpenRep, onReviewRep }: JourneyProps) {
           <h2 id={`progress-${journey.id}`}>{journey.title}</h2>
           <p>{status}</p>
         </div>
-        {/* A three-rung mini ladder: filled rungs are recorded; a due recall rung is ringed. */}
-        <span className="journey-markers" aria-label={stageLabels[stage]}>
-          {markers.map(([label, complete], index) => (
-            <span
-              key={label}
-              role="img"
-              aria-label={`${label}: ${complete ? 'recorded' : index === 2 && recallDue ? 'due now' : 'not recorded'}`}
-              data-complete={complete}
-              data-due={index === 2 && recallDue ? true : undefined}
-            >
-              <span className="journey-rung">
-                <Icon name={complete ? 'check' : index === 2 ? 'repeat' : 'circle'} />
-              </span>
-              <small>{label}</small>
+        {/* A three-rung mini ladder: filled rungs are recorded; a due recall rung is ringed. One label names the rung reached. */}
+        {started && (
+          <>
+            <span className="journey-stage" aria-hidden="true">
+              {stageLabels[stage]}
             </span>
-          ))}
-        </span>
+            <span className="journey-markers" role="group" aria-label={stageLabels[stage]}>
+              {markers.map(([label, complete], index) => (
+                <span
+                  key={label}
+                  role="img"
+                  aria-label={`${label}: ${complete ? 'recorded' : index === 2 && recallDue ? 'due now' : 'not recorded'}`}
+                  data-complete={complete}
+                  data-due={index === 2 && recallDue ? true : undefined}
+                >
+                  <span className="journey-rung">
+                    <Icon name={complete ? 'check' : index === 2 ? 'repeat' : 'circle'} />
+                  </span>
+                </span>
+              ))}
+            </span>
+          </>
+        )}
       </summary>
       <ol className="evidence-list">
         <li>

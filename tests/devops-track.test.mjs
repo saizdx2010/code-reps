@@ -4,7 +4,7 @@ import { runAsyncRep } from '../src/runner.ts'
 import { paths } from '../src/path.ts'
 import { journeys } from '../src/learning.ts'
 import { recallVariants } from '../src/fluency.ts'
-import { trackBuildsOn, trackGroups } from '../src/curriculum.ts'
+import { trackBuildsOn } from '../src/curriculum.ts'
 import { repLevel } from '../src/rep-levels.ts'
 import { devopsReps } from '../src/devops-reps.ts'
 import { devopsSkills } from '../src/devops-knowledge.ts'
@@ -37,7 +37,6 @@ async function assertCaught(id, mutants) {
 test('DevOps is the last track, builds on Backend, and opens with a Beginner rep', () => {
   const devops = paths.find(path => path.id === 'devops')
   assert.equal(paths.at(-1), devops)
-  assert.equal(trackGroups.flatMap(group => group.pathIds).at(-1), 'devops')
   assert.equal(trackBuildsOn.devops, 'backend')
   assert.equal(devops.stages[0].title, 'Read CI output')
   assert.equal(repLevel(devops.stages[0].repIds[0]), 1)

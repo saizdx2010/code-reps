@@ -1,0 +1,128 @@
+/* Library → Projects. Loaded with the page: what a project is on the left, its steps on the right. */
+.project-build {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 6px 48px;
+  padding: 18px 0;
+  border-top: 1px solid var(--border);
+}
+.project-build h3 {
+  margin: 0 0 4px;
+  font-size: var(--type-card);
+}
+.project-build-about > p {
+  max-width: 62ch;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.project-build-about > small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.project-build .project-review {
+  padding: 6px 0 0;
+}
+.project-build .project-review > summary {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.project-build .project-review li {
+  font-size: 14px;
+}
+/* The rows' hover tint reaches past the column, so their marks line up with the text columns below. */
+.project-milestones {
+  grid-area: 1 / 2 / 3;
+  align-self: start;
+  margin-block: -8px 0;
+}
+.project-milestones .list-row > button {
+  min-height: 44px;
+  padding-block: 6px;
+}
+.project-next {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.toy-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.learning-hub .toy-grid > .hub-panel:not(.evidence-card):not(.project-overview):not(.hub-section) {
+  margin: 0;
+}
+/* Once Game of Life plays, its board needs the whole row, so the card before it takes one too. */
+.toy-grid:has(.life-toy-play) > * {
+  grid-column: 1 / -1;
+}
+@media (min-width: 801px) {
+  .toy-grid:has(.life-toy-play) .toy-parts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.project-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 32px;
+  margin-bottom: 8px;
+}
+.project-notes > .info-note[open] {
+  flex-basis: 100%;
+}
+.learning-hub .project-overview:first-of-type {
+  border-top: 1px solid var(--border);
+}
+/* A folded project reads across: its name, then what it is. */
+.learning-hub .project-overview > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 2px 48px;
+  padding-right: 12px;
+}
+.learning-hub .project-overview > summary h3 {
+  margin: 0;
+}
+.learning-hub .project-overview > summary p {
+  grid-area: 1 / 2 / 3;
+  margin: 0;
+  padding-right: 40px;
+}
+.project-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 48px;
+}
+.project-body > section:first-child {
+  grid-row: 1 / 3;
+}
+@media (max-width: 800px) {
+  .project-build,
+  .toy-grid,
+  .project-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-build {
+    grid-template-rows: none;
+  }
+  .project-milestones {
+    grid-area: auto;
+    margin: 0 -12px;
+  }
+  .project-body > section:first-child {
+    grid-row: auto;
+  }
+  .learning-hub .project-overview > summary {
+    grid-template: auto / minmax(0, 1fr);
+    padding-right: 42px;
+  }
+  .learning-hub .project-overview > summary p {
+    grid-area: auto;
+    padding: 0;
+  }
+}

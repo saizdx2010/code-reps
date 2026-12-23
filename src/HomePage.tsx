@@ -6,8 +6,9 @@ import { repCurriculumRole, repPracticeContext } from './curriculum'
 import type { LearnerStart } from './learning'
 import { effortRange } from './rep-guidance'
 import { repLevelLabel } from './rep-levels.ts'
-import { ListGroup, ListRow, PageHeader, StatusChip } from './Layout'
-import { Trail } from './Trail'
+import { PageHeader } from './Layout'
+import { TrackMarks, Trail } from './Trail'
+import type { TodayPlanProps } from './TodayPlan'
 import type { buildTrail } from './trail-map'
 import { repSummaryById, repTitle } from './rep-index.ts'
 import { paths } from './path'
@@ -25,24 +26,25 @@ import { formatDate } from './ui-copy'
 const TodayPlan = lazy(() =>
   import('./TodayPlan').catch(() => ({
     // The warm-up offer lives in the same module, so a failed load still offers it here.
-    default: ({ onAllReviews, warmup, startWarmup }: { onAllReviews: () => void; warmup: string[]; startWarmup: () => void }) => (
-      <p className="today-more" role="status">
-        Today's plan could not load. Reload to try again, or{' '}
-        <Button variant="text" onClick={onAllReviews}>
-          see due reviews on Progress
-        </Button>
-        {warmup.length >= 2 && (
-          <>
-            {' '}
-            or{' '}
-            <Button variant="text" onClick={startWarmup}>
-              start a quick warm-up
-            </Button>
-          </>
-        )}
-        .
-      </p>
-    ),
+    default: ({ part, onAllReviews, warmup, startWarmup }: TodayPlanProps) =>
+      part === 'more' ? null : (
+        <p className="today-more" role="status">
+          Today's plan could not load. Reload to try again, or{' '}
+          <Button variant="text" onClick={onAllReviews}>
+            see due reviews on Progress
+          </Button>
+          {warmup.length >= 2 && (
+            <>
+              {' '}
+              or{' '}
+              <Button variant="text" onClick={startWarmup}>
+                start a quick warm-up
+              </Button>
+            </>
+          )}
+          .
+        </p>
+      ),
   })),
 )
 
@@ -118,13 +120,8 @@ export function HomePage(props: Props) {
   const recommendation = practicePlan.next
   const recommendedRep = recommendation && repSummaryById.get(recommendation.repId)
   const context = recommendation && repPracticeContext(recommendation.repId)
-  const draft = practicePlan.unfinished.find(action => action.repId !== recommendation?.repId)
-  const moreDrafts = practicePlan.unfinished.filter(action => action.repId !== recommendation?.repId).length - (draft ? 1 : 0)
   const stageOf = (repId: string) => trail.stages.findIndex(stage => stage.nodes.some(node => node.kind === 'rep' && node.repId === repId))
-  const where = (repId: string) => {
-    const index = stageOf(repId)
-    return index >= 0 ? `${stageNumber(index)} · ${trail.stages[index].title}` : (repSummaryById.get(repId)?.category ?? '')
-  }
+  const where = (repId: string) => (stageOf(repId) >= 0 ? stageNumber(stageOf(repId)) : (repSummaryById.get(repId)?.category ?? ''))
   // The starting question belongs to a learner's very first visit: nothing finished, nothing started, nothing chosen.
   const asksStart = learnerStart === null && trail.done === 0 && practicePlan.unfinished.length === 0 && practicePlan.due.length === 0
   const [startChange, setStartChange] = useState<LearnerStart | null>(null)
@@ -154,11 +151,12 @@ export function HomePage(props: Props) {
         mode: props.history.some(record => record.repId === planned.repId) ? 'review' : 'start',
       })
     : null
+  const lead = plannedAction ?? recommendation
   // A rep finished before, other than the one the panel below suggests, to ease back in with.
   const familiar = [
     ...warmup,
     ...[...props.history].sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt)).map(record => record.repId),
-  ].find(repId => repId !== recommendation?.repId && repSummaryById.has(repId))
+  ].find(repId => repId !== lead?.repId && repSummaryById.has(repId))
   const comeBack = {
     history: props.history,
     now: props.now,
@@ -177,18 +175,31 @@ export function HomePage(props: Props) {
   const recommendedStage = recommendation ? stageOf(recommendation.repId) : -1
   // The distance walked this month, which the trail draws as the stronger part of its line.
   const monthStart = new Date(new Date(props.now).getFullYear(), new Date(props.now).getMonth(), 1).getTime()
-  const thisMonth = trail.stages
-    .flatMap(stage => stage.nodes)
-    .filter(node => node.kind === 'rep' && (node.completedAt ?? 0) >= monthStart).length
+  const stageReps = trail.stages.map(stage => stage.nodes.filter(node => node.kind === 'rep')).filter(nodes => nodes.length)
+  const thisMonth = stageReps.flat().filter(node => (node.completedAt ?? 0) >= monthStart).length
+  const today = {
+    history: props.history,
+    now: props.now,
+    practicePlan,
+    lead,
+    where,
+    onOpen: (item: { repId: string; action?: PracticeAction }) => (item.action ? openPracticeAction(item.action) : openRep(item.repId)),
+    onAllReviews: onProgress,
+    onStartSet: props.startSet,
+    warmup,
+    startWarmup,
+    onCloseDay: props.onCloseDay,
+    onLibrary,
+    answers: props.learning.answers,
+  }
   return (
     <main className="home-main trail-home" id="top">
       <div className="trail-layout">
         {/* The goal's heading comes first in reading order, so on a phone the page starts with its title, not a panel. */}
         <div className="trail-head">
           <PageHeader
-            eyebrow="Your goal"
             title={goal.title}
-            description={`${trail.done} of ${trail.total} reps completed${thisMonth ? ` · ${thisMonth} this month` : ''}`}
+            description={`Your goal · ${trail.done} of ${trail.total} reps completed${thisMonth ? ` · ${thisMonth} this month` : ''}`}
             actions={
               <Button variant="text" onClick={() => onPath(goal.id)}>
                 View or choose goal
@@ -196,14 +207,18 @@ export function HomePage(props: Props) {
             }
           />
           <div
-            className="path-progress"
+            className="track-marks"
             role="progressbar"
             aria-label="Trail progress"
             aria-valuenow={trail.done}
             aria-valuemin={0}
             aria-valuemax={trail.total}
           >
-            <span style={{ width: `${trail.total ? (trail.done / trail.total) * 100 : 0}%` }} />
+            <TrackMarks
+              stages={stageReps.map(nodes =>
+                nodes.map(node => ({ id: node.repId, state: node.repId === lead?.repId ? 'lead' : node.state })),
+              )}
+            />
           </div>
         </div>
         <aside className="trail-aside" aria-label="Up next">
@@ -228,87 +243,89 @@ export function HomePage(props: Props) {
               <Suspense fallback={null}>
                 <ComeBackSlot place="welcome" {...comeBack} />
               </Suspense>
-              {planned && plannedAction ? (
-                <section className="continue-panel planned-panel" aria-labelledby="continue-heading">
-                  <div>
-                    <span className="home-label">
-                      You planned this
-                      {stageOf(planned.repId) >= 0 ? ` · ${stageNumber(stageOf(planned.repId))}` : ''}
-                    </span>
-                    <h2 id="continue-heading">{repTitle(planned.repId)}</h2>
-                    <p>
-                      Chosen {formatDate(planned.setAt)}.{plannedAction.mode === 'resume' ? ' Your draft is saved where you left it.' : ''}
-                    </p>
-                    {planned.note && (
-                      <figure className="planned-note">
-                        <figcaption>Your note</figcaption>
-                        <blockquote>{planned.note}</blockquote>
-                      </figure>
-                    )}
-                  </div>
-                  <Button
-                    variant="primary"
-                    onMouseEnter={() => preloadPractice(planned.repId)}
-                    onFocus={() => preloadPractice(planned.repId)}
-                    onClick={() => openPracticeAction(plannedAction)}
-                  >
-                    {actionLabel(plannedAction.mode)}
-                    <Icon name="arrow" />
-                  </Button>
-                  <Button variant="text" className="continue-guide" onClick={props.onClearPlan}>
-                    Choose something else
-                  </Button>
-                </section>
-              ) : recommendation && recommendedRep ? (
-                <section className="continue-panel" aria-labelledby="continue-heading">
-                  <div key={recommendation.repId} className={`continue-body${changedRep === recommendation.repId ? ' is-changed' : ''}`}>
-                    <span className="home-label">
-                      {modeLabel(recommendation.mode)}
-                      {recommendedStage >= 0 ? ` · ${stageNumber(recommendedStage)}` : ''}
-                    </span>
-                    <h2 id="continue-heading">{recommendedRep.title}</h2>
-                    <p>{reason}</p>
-                    <span className="continue-chips">
-                      {chips(recommendation.repId).map(chip => (
-                        <StatusChip key={chip}>{chip}</StatusChip>
-                      ))}
-                    </span>
-                  </div>
-                  <Button
-                    variant="primary"
-                    onMouseEnter={() => preloadPractice(recommendation.repId)}
-                    onFocus={() => preloadPractice(recommendation.repId)}
-                    onClick={() => openPracticeAction(recommendation)}
-                  >
-                    {actionLabel(recommendation.mode)}
-                    <Icon name="arrow" />
-                  </Button>
-                  {!walkthroughSeen && recommendation.repId === walkthroughRepId && (
-                    <Button variant="text" className="continue-guide" onClick={launchWalkthrough}>
-                      Show me how a rep works
+              <div className="lead-card">
+                {planned && plannedAction ? (
+                  <section className="continue-panel planned-panel" aria-labelledby="continue-heading">
+                    <div>
+                      <span className="home-label">
+                        You planned this
+                        {stageOf(planned.repId) >= 0 ? ` · ${stageNumber(stageOf(planned.repId))}` : ''}
+                      </span>
+                      <h2 id="continue-heading">{repTitle(planned.repId)}</h2>
+                      <p>
+                        Chosen {formatDate(planned.setAt)}.
+                        {plannedAction.mode === 'resume' ? ' Your draft is saved where you left it.' : ''}
+                      </p>
+                      {planned.note && (
+                        <figure className="planned-note">
+                          <figcaption>Your note</figcaption>
+                          <blockquote>{planned.note}</blockquote>
+                        </figure>
+                      )}
+                    </div>
+                    <Button
+                      variant="primary"
+                      onMouseEnter={() => preloadPractice(planned.repId)}
+                      onFocus={() => preloadPractice(planned.repId)}
+                      onClick={() => openPracticeAction(plannedAction)}
+                    >
+                      {actionLabel(plannedAction.mode)}
+                      <Icon name="arrow" />
                     </Button>
-                  )}
-                  {asksStart && (
-                    <p className="continue-start">
-                      <span>Coming back to coding?</span>
-                      <Button variant="text" onClick={() => chooseStart('returning')}>
-                        Skip the language basics
+                    <Button variant="text" className="continue-guide" onClick={props.onClearPlan}>
+                      Choose something else
+                    </Button>
+                  </section>
+                ) : recommendation && recommendedRep ? (
+                  <section className="continue-panel" aria-labelledby="continue-heading">
+                    <div key={recommendation.repId} className={`continue-body${changedRep === recommendation.repId ? ' is-changed' : ''}`}>
+                      <span className="home-label">
+                        {modeLabel(recommendation.mode)}
+                        {recommendedStage >= 0 ? ` · ${stageNumber(recommendedStage)}` : ''}
+                      </span>
+                      <h2 id="continue-heading">{recommendedRep.title}</h2>
+                      <p>{reason}</p>
+                      <span className="continue-chips">{chips(recommendation.repId).join(' · ')}</span>
+                    </div>
+                    <Button
+                      variant="primary"
+                      onMouseEnter={() => preloadPractice(recommendation.repId)}
+                      onFocus={() => preloadPractice(recommendation.repId)}
+                      onClick={() => openPracticeAction(recommendation)}
+                    >
+                      {actionLabel(recommendation.mode)}
+                      <Icon name="arrow" />
+                    </Button>
+                    {!walkthroughSeen && recommendation.repId === walkthroughRepId && (
+                      <Button variant="text" className="continue-guide" onClick={launchWalkthrough}>
+                        Show me how a rep works
                       </Button>
-                    </p>
-                  )}
-                </section>
-              ) : (
-                <section className="continue-panel" aria-labelledby="continue-heading">
-                  <div>
-                    <span className="home-label">Caught up for now</span>
-                    <h2 id="continue-heading">Your next review can wait.</h2>
-                    <p>No unfinished reps or reviews are ready. Check your skill evidence or choose a rep to practice again.</p>
-                  </div>
-                  <Button variant="primary" onClick={onProgress}>
-                    See progress
-                  </Button>
-                </section>
-              )}
+                    )}
+                    {asksStart && (
+                      <p className="continue-start">
+                        <span>Coming back to coding?</span>
+                        <Button variant="text" onClick={() => chooseStart('returning')}>
+                          Skip the language basics
+                        </Button>
+                      </p>
+                    )}
+                  </section>
+                ) : (
+                  <section className="continue-panel" aria-labelledby="continue-heading">
+                    <div>
+                      <span className="home-label">Caught up for now</span>
+                      <h2 id="continue-heading">Your next review can wait.</h2>
+                      <p>No unfinished reps or reviews are ready. Check your skill evidence or choose a rep to practice again.</p>
+                    </div>
+                    <Button variant="primary" onClick={onProgress}>
+                      See progress
+                    </Button>
+                  </section>
+                )}
+                <Suspense fallback={null}>
+                  <TodayPlan part="plan" {...today} />
+                </Suspense>
+              </div>
               <p className="visually-hidden" role="status">
                 {startChange && recommendedRep ? `Your next rep is now ${recommendedRep.title}.` : ''}
               </p>
@@ -324,72 +341,29 @@ export function HomePage(props: Props) {
                 </p>
               )}
               <Suspense fallback={null}>
-                <TodayPlan
-                  history={props.history}
-                  now={props.now}
-                  practicePlan={practicePlan}
-                  hasNext={Boolean(recommendation)}
-                  nextRepId={recommendation?.repId}
-                  where={repId => (stageOf(repId) >= 0 ? stageNumber(stageOf(repId)) : where(repId))}
-                  onOpen={item => (item.action ? openPracticeAction(item.action) : props.openRep(item.repId))}
-                  onAllReviews={props.onProgress}
-                  onStartSet={props.startSet}
-                  warmup={warmup}
-                  startWarmup={startWarmup}
-                  onCloseDay={props.onCloseDay}
-                  answers={props.learning.answers}
-                />
+                <TodayPlan part="more" {...today} />
               </Suspense>
               <Suspense fallback={null}>
                 <ComeBackSlot place="rhythm" {...comeBack} />
               </Suspense>
-              {draft && (
-                <ListGroup title="Also waiting" open>
-                  <ListRow
-                    title={repTitle(draft.repId)}
-                    meta={moreDrafts > 0 ? `${where(draft.repId)} · ${moreDrafts} more in progress` : where(draft.repId)}
-                    status={<StatusChip tone="progress">In progress</StatusChip>}
-                    onOpen={() => openPracticeAction(draft)}
-                    onPreview={() => preloadPractice(draft.repId)}
-                  />
-                </ListGroup>
-              )}
-              {moreDrafts > 0 && (
-                <p className="trail-more">
-                  <Button variant="text" onClick={onLibrary}>
-                    Find saved drafts in the Library
-                  </Button>
-                </p>
-              )}
             </>
           )}
           {/* Once the day is closed its card already shows the week, so the first weeks wait for the next visit. */}
           {!dayClosed && (
             <Suspense fallback={null}>
-              <StarterProgramCard
-                history={props.history}
-                now={props.now}
-                state={props.learning}
-                stages={trail.stages}
-                openRep={openRep}
-                openLesson={openLesson}
-              />
+              <StarterProgramCard history={props.history} now={props.now} state={props.learning} stages={trail.stages} />
             </Suspense>
           )}
-          <nav className="trail-links" aria-label="Progress">
-            <Button variant="text" onClick={onProgress}>
-              View your progress
+          {walkthroughSeen && (
+            <Button variant="text" className="trail-replay" onClick={launchWalkthrough}>
+              Replay walkthrough
             </Button>
-            {walkthroughSeen && (
-              <Button variant="text" onClick={launchWalkthrough}>
-                Replay walkthrough
-              </Button>
-            )}
-          </nav>
+          )}
         </aside>
         <section className="trail-column home-goal" aria-label="Learning goal">
           <Trail
             stages={trail.stages}
+            leadRepId={lead?.repId}
             text={pathText?.stageTexts[goal.id]}
             reward={rewards && (stage => <rewards.StageRewardLine trackId={goal.id} stage={stage} history={props.history} />)}
             evidence={evidence}

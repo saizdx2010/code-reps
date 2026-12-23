@@ -1,3 +1,6 @@
+import { checkProgress } from './check-progress.ts'
+import { typeCheckSummary, type TypeIssue } from './type-issues'
+import type { Rep } from './rep-types.ts'
 import { lazy, Suspense, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { surprisesFirst, verdictSentence } from './check-calls.ts'
@@ -5,6 +8,7 @@ import type { Call, CallVerdict } from './check-calls.ts'
 import { Icon } from './Icon'
 import { StatusChip } from './Layout'
 import type { TestResult } from './runner.types'
+import './check-results.css'
 
 // The result rows of the checks drawer, loaded with the first run (src/ChecksDrawer.tsx prefetches it when a run starts).
 
@@ -31,6 +35,9 @@ const FailedCheck = lazy(() =>
 /** Failed checks first, one diagnostic open at a time, then the passed checks. Stale results are a dimmed reference. */
 export function CheckFeedback({
   results,
+  rep,
+  previous,
+  typeIssues,
   stale = false,
   open,
   onOpen,
@@ -39,6 +46,9 @@ export function CheckFeedback({
   onCall,
 }: {
   results: TestResult[]
+  rep?: Rep
+  previous?: TestResult[] | null
+  typeIssues?: TypeIssue[] | null
   stale?: boolean
   /** How this run compares with the learner's calls: surprises sort first and each called row says how it went. */
   verdict?: CallVerdict | null
@@ -49,6 +59,7 @@ export function CheckFeedback({
   open?: string | null
   onOpen?: (name: string | null) => void
 }) {
+  const progress = checkProgress(previous, results)
   const failed = surprisesFirst(
     results.filter(result => !result.passed),
     verdict ?? null,
@@ -92,7 +103,7 @@ export function CheckFeedback({
             }}
           >
             <Suspense fallback={<summary>{result.name}</summary>}>
-              <FailedCheck result={result} stale={stale} />
+              <FailedCheck result={result} stale={stale} rep={rep} results={results} />
             </Suspense>
           </details>
         )}
@@ -102,7 +113,12 @@ export function CheckFeedback({
           {verdict.byName[result.name] === 'surprise' ? `Surprise · you said ${result.passed ? 'fail' : 'pass'}` : 'Called it'}
         </StatusChip>
       )}
-      {result.passed && !onCall && <span className="check-outcome">{stale ? 'Passed last run' : 'Passed'}</span>}
+      {progress?.changes.has(result.name) && (
+        <StatusChip tone={result.passed ? 'success' : 'attention'}>{progress.changes.get(result.name)}</StatusChip>
+      )}
+      {result.passed && !progress?.changes.has(result.name) && !onCall && (
+        <span className="check-outcome">{stale ? 'Passed last run' : 'Passed'}</span>
+      )}
       {onCall && (
         <span className="check-call" role="group" aria-label={`Your call for “${result.name}” next run`}>
           {(['pass', 'fail'] as const).map(call => (
@@ -123,6 +139,11 @@ export function CheckFeedback({
     <>
       {verdict && <p className="call-verdict">{verdictSentence(verdict, results)}</p>}
       {!!failed.length && <ul className={`result-list${stale ? ' is-stale' : ''}`}>{failed.map((result, index) => row(result, index))}</ul>}
+      {progress && (
+        <p className="check-progress">
+          Since the previous run · {progress.fixed} now passing · {progress.remaining} still failing · {progress.broken} newly failing
+        </p>
+      )}
       {!!passed.length && (
         <ul
           className={`result-list passed-checks${stale ? ' is-stale' : ''}`}
@@ -131,6 +152,32 @@ export function CheckFeedback({
           {passed.map((result, index) => row(result, failed.length + index))}
         </ul>
       )}
+      {!stale && typeIssues !== null && <TypeCheckNote issues={typeIssues} />}
     </>
+  )
+}
+/** Editor type errors, shown beside the check results but never counted as a check. */
+function TypeCheckNote({ issues }: { issues?: TypeIssue[] }) {
+  const shown = issues?.slice(0, 5) ?? []
+  return (
+    <div className={`type-check ${issues?.length ? 'type-check-errors' : ''}`}>
+      <p>
+        <Icon name={issues && !issues.length ? 'check' : 'alert'} /> {typeCheckSummary(issues)}
+      </p>
+      {shown.length > 0 && (
+        <ul>
+          {shown.map(issue => (
+            <li key={`${issue.file}:${issue.line}:${issue.message}`}>
+              <code>
+                {issue.file}:{issue.line}
+              </code>{' '}
+              {issue.message}
+            </li>
+          ))}
+          {issues!.length > shown.length && <li>…and {issues!.length - shown.length} more; hover the red underlines in the editor.</li>}
+        </ul>
+      )}
+      <p className="type-check-note">Separate from the checks above. It does not prove the types the brief asks for.</p>
+    </div>
   )
 }

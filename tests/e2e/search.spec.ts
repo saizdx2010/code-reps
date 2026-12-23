@@ -23,7 +23,10 @@ test('Search opens in its field, finds lessons by concept, and names results lik
 
 test('Search switches dark mode and opens a page with the arrow keys', async ({ page }) => {
   await page.goto('/#/practice')
+  // The shortcut works once the app has loaded, and typing reaches Search once it is open.
+  await expect(page.getByRole('button', { name: 'Search', exact: true })).toBeVisible()
   await page.keyboard.press('ControlOrMeta+K')
+  await expect(page.getByRole('dialog', { name: 'Search' }).getByRole('combobox')).toBeFocused()
   await page.keyboard.type('dark mode')
   await page.keyboard.press('Enter')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

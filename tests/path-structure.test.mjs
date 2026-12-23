@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firstPath, migratePathId, paths, retiredPathIds } from '../src/path.ts'
 import { pathIntroductions } from '../src/path-introductions.ts'
 import { stageTexts } from '../src/path-text.ts'
-import { foundationsPathId, pathApplications, stageHomeTrack, trackGroups } from '../src/curriculum.ts'
+import { foundationsPathId, pathApplications, stageHomeTrack } from '../src/curriculum.ts'
 import { emptyFluency, parseFluency } from '../src/fluency.ts'
 import { journeys } from '../src/learning.ts'
 import { catalogTopic } from '../src/catalog-labels.ts'
@@ -92,10 +92,6 @@ test('the trail is Foundations plus its tracks', () => {
     ['typescript', 'algorithms-data-structures', 'pattern-recognition', 'frontend', 'sql', 'backend', 'devops'],
   )
   assert.equal(foundationsPathId, 'typescript')
-  assert.deepEqual(
-    trackGroups.flatMap(group => group.pathIds),
-    ['algorithms-data-structures', 'pattern-recognition', 'frontend', 'sql', 'backend', 'devops'],
-  )
 })
 
 test('every rep from the old nine paths still appears in a path or its project capstone', () => {

@@ -21,17 +21,21 @@ export const solution = `function mostFrequent(numbers: number[]): number | null
 }`
 export const editor = (page: Page) => page.getByRole('textbox', { name: /^(TypeScript solution|SQL query) for/ })
 
-export async function replaceCode(page: Page, code: string, repId = 'most-frequent-number') {
-  await expect(editor(page)).toBeVisible()
+/** Paste into the file that is currently open, through Monaco's own paste handler. */
+export async function pasteIntoOpenFile(page: Page, text: string) {
   await editor(page).focus()
   await expect(editor(page)).toBeFocused()
   await editor(page).press('ControlOrMeta+A')
-  // Exercise Monaco's paste handler with test-local data, avoiding a shared OS clipboard.
-  await editor(page).evaluate((element, text) => {
+  await editor(page).evaluate((element, value) => {
     const clipboardData = new DataTransfer()
-    clipboardData.setData('text/plain', text)
+    clipboardData.setData('text/plain', value)
     element.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
-  }, code)
+  }, text)
+}
+
+export async function replaceCode(page: Page, code: string, repId = 'most-frequent-number') {
+  await expect(editor(page)).toBeVisible()
+  await pasteIntoOpenFile(page, code)
   // Confirm the complete edit reached React and persistence through the real editor.
   await expect
     .poll(() =>
@@ -123,13 +127,9 @@ export async function expectNoStackedDividers(page: Page, label = page.url()) {
   expect(stacked, label).toEqual([])
 }
 
-/** Chooses a track on All tracks: its card on a wide screen, the Choose track menu on a narrow one. */
+/** Chooses a track on the All tracks map. */
 export async function chooseTrack(page: Page, id: string) {
-  const menu = page.getByRole('combobox', { name: 'Choose track', exact: true })
-  // Wait for the page, so the choice between menu and cards is made on what the learner sees.
-  await expect(page.locator('#path-title')).toBeVisible()
-  if (await menu.isVisible()) return chooseOption(menu, id)
   const { paths } = await import('../../src/path')
   const title = paths.find(path => path.id === id)!.title
-  await page.locator('.track-map .path-choices > button', { has: page.locator('strong', { hasText: new RegExp(`^${title}$`) }) }).click()
+  await page.locator('.track-map button', { has: page.locator('strong', { hasText: new RegExp(`^${title}$`) }) }).click()
 }

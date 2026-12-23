@@ -123,7 +123,7 @@ test('badges follow the active profile across a profile switch and stay after sw
   await expect(page.locator('.badge-count')).toHaveText(/^1 earned/)
   await createProfile(page, 'Badge check learner')
   await switchProfile(page, 'Badge check learner')
-  await expect(page.locator('.page-eyebrow')).toHaveText('Badge check learner · local profile')
+  await expect(page.getByRole('button', { name: 'Manage profiles' })).toHaveText('Badge check learner')
   // A profile with nothing finished shows Skills' first-rep welcome instead of an empty badge shelf.
   await expect(page.getByText('Your skills show up here after your first rep.', { exact: true })).toBeVisible()
   await expect(page.locator('.badge-notice')).toHaveCount(0)

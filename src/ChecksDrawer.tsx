@@ -1,18 +1,19 @@
+import type { Rep } from './rep-types.ts'
 import { Button } from './Button'
-import { lazy, Suspense, useEffect, useState } from 'react'
-import type { Ref } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, Ref } from 'react'
 import { Icon } from './Icon'
 import { StatusChip } from './Layout'
 import { skillSummariesForRep } from './skill-index.ts'
 import type { SqlError, TestResult } from './runner.types'
 import { judgeCalls, noCalls, surprisesFirst } from './check-calls.ts'
 import type { Call, CallVerdict, Calls } from './check-calls.ts'
-import { typeCheckSummary } from './type-issues'
 import { useSessionPreference } from './useSessionPreference'
 import type { TypeIssue } from './type-issues'
 
 type CheckRun = {
   results: TestResult[] | null
+  previous: TestResult[] | null
   staleResults: TestResult[] | null
   runError: string
   running: boolean
@@ -22,6 +23,9 @@ type CheckRun = {
 
 // The result rows load with the first run: starting a run fetches them, so they are ready when results arrive.
 const loadCheckResults = () => import('./CheckResults')
+const CustomCases = lazy(() =>
+  import('./CustomCases').catch(() => ({ default: () => <p>Custom cases could not load. Reopen the page to retry.</p> })),
+)
 const CheckFeedback = lazy(() =>
   loadCheckResults()
     .then(module => ({ default: module.CheckFeedback }))
@@ -57,7 +61,8 @@ function sharedSqlError(results: TestResult[] | null): SqlError | undefined {
 export function ChecksDrawer({
   run,
   allPassed,
-  checkCount,
+  rep,
+  code,
   open,
   onToggle,
   completed,
@@ -71,7 +76,8 @@ export function ChecksDrawer({
 }: {
   run: CheckRun
   allPassed: boolean
-  checkCount?: number
+  rep?: Rep
+  code?: string
   open: boolean
   onToggle: () => void
   completed: boolean
@@ -119,10 +125,19 @@ export function ChecksDrawer({
   useEffect(() => {
     if (running) void loadCheckResults().catch(() => {})
   }, [running])
-  const firstFailed = surprisesFirst(shown?.filter(result => !result.passed) ?? [], verdict)[0]?.name ?? null
+  const failedNames = surprisesFirst(shown?.filter(result => !result.passed) ?? [], verdict).map(result => result.name)
+  const firstFailed = failedNames[0] ?? null
   const [openCase, setOpenCase] = useState<{ run: TestResult[] | null; name: string | null }>({ run: null, name: null })
   const openName = openCase.run === shown ? openCase.name : firstFailed
   const chooseCase = (name: string | null) => setOpenCase({ run: shown, name })
+  const details = useRef<HTMLDivElement>(null)
+  const [toolSlot, setToolSlot] = useState<HTMLElement | null>(null)
+  const nextFailed = () => {
+    chooseCase(failedNames[(failedNames.indexOf(openName ?? '') + 1) % failedNames.length])
+    requestAnimationFrame(() =>
+      details.current?.querySelector('.result-list details[open]')?.closest('li')?.scrollIntoView({ block: 'start' }),
+    )
+  }
   // The first all-green run of a never-completed rep this browser session says so, once. Runs are not stored, so the
   // claim is limited to the session: the reps it was shown for are a session preference, never part of a backup.
   const [firstGreen, setFirstGreen] = useState<{ repId: string; results: TestResult[] } | null>(null)
@@ -151,27 +166,36 @@ export function ChecksDrawer({
         event.currentTarget.querySelector<HTMLButtonElement>('.checks-toggle')?.focus()
       }}
     >
-      <button type="button" className="checks-toggle" aria-expanded={open} aria-controls="check-details" onClick={onToggle}>
-        <span>Checks</span>
-        <span>
-          {stale && <StatusChip>Out of date</StatusChip>}
-          {open && results && !running ? null : summary} <Icon name="chevron" />
-        </span>
-      </button>
-      <div id="check-details" hidden={!open}>
+      <div className="checks-head">
+        <button type="button" className="checks-toggle" aria-expanded={open} aria-controls="check-details" onClick={onToggle}>
+          <span>Checks</span>
+          <span>
+            {stale && <StatusChip>Out of date</StatusChip>}
+            {open && !running && !runError && !stale ? null : summary} <Icon name="chevron" />
+          </span>
+        </button>
+        <div ref={setToolSlot} className="checks-tools" />
+      </div>
+      <div id="check-details" ref={details} hidden={!open}>
+        {open && !running && rep && code !== undefined && (
+          <Suspense fallback={null}>
+            <CustomCases key={rep.id} rep={rep} code={code} checks={results ?? stale} slot={toolSlot} />
+          </Suspense>
+        )}
         {running ? (
           <div className="result-running">
             {loadingEngine ? (
               <>
                 <strong className="is-loading">Loading SQLite</strong>
                 <p>
-                  The database engine loads before the checks run. Then each of the {checkCount} checks runs against its own fresh database.
+                  The database engine loads before the checks run. Then each of the {rep?.checks.length} checks runs against its own fresh
+                  database.
                 </p>
               </>
             ) : (
               <>
                 <strong className="is-loading">Running checks</strong>
-                <p>Checking your solution against {checkCount} cases.</p>
+                <p>Checking your solution against {rep?.checks.length} cases.</p>
               </>
             )}
           </div>
@@ -199,6 +223,7 @@ export function ChecksDrawer({
               <span>
                 <Icon name={allPassed ? 'check' : 'alert'} play={allPassed ? 'passed' : 'failed'} />
               </span>
+              <CheckMarks results={results} />
               <div>
                 <strong>
                   {probes
@@ -221,11 +246,23 @@ export function ChecksDrawer({
                   <Icon name="arrow" />
                 </Button>
               )}
+              {failedNames.length > 1 && (
+                <Button className="checks-next" onClick={nextFailed}>
+                  Next failed check
+                </Button>
+              )}
             </div>
             <Suspense fallback={null}>
-              <CheckFeedback results={results} open={openName} onOpen={chooseCase} verdict={verdict} />
+              <CheckFeedback
+                previous={run.previous}
+                typeIssues={typeIssues}
+                rep={rep}
+                results={results}
+                open={openName}
+                onOpen={chooseCase}
+                verdict={verdict}
+              />
             </Suspense>
-            {typeIssues !== null && <TypeCheckNote issues={typeIssues} />}
             {!allPassed && lesson && (
               <p className="mistake-help">
                 <Icon name="book" />
@@ -293,6 +330,17 @@ export function ChecksDrawer({
   )
 }
 
+/** One mark per check, in the order they are written. The count beside it says the same in words. */
+function CheckMarks({ results }: { results: TestResult[] }) {
+  return (
+    <span className="check-marks" aria-hidden="true">
+      {results.map((result, index) => (
+        <i key={result.name} className={result.passed ? undefined : 'is-failed'} style={{ '--row': index } as CSSProperties} />
+      ))}
+    </span>
+  )
+}
+
 /** The run bar under the code column. Its height is measured to lay out the coding desk. */
 export function WorkspaceToolbar({
   ref,
@@ -301,6 +349,7 @@ export function WorkspaceToolbar({
   onRun,
   onStop,
   onResults,
+  resultsOpen,
 }: {
   ref: Ref<HTMLDivElement>
   run: CheckRun
@@ -308,13 +357,15 @@ export function WorkspaceToolbar({
   onRun: () => void
   onStop: () => void
   onResults: () => void
+  /** The drawer already shows the results, so the bar does not offer to. */
+  resultsOpen: boolean
 }) {
   const { results, staleResults, runError, running, loadingEngine } = run
   const stale = !running && !results && !runError && staleResults
   return (
     <div ref={ref} className="workspace-toolbar">
       <div className="workspace-toolbar-links">
-        {(results || runError || stale) && (
+        {!resultsOpen && (results || runError || stale) && (
           <button type="button" onClick={onResults}>
             {stale ? 'Last results' : results?.some(result => !result.passed) ? 'View failed checks' : 'Results'}
           </button>
@@ -344,32 +395,6 @@ export function WorkspaceToolbar({
           </button>
         )}
       </div>
-    </div>
-  )
-}
-
-/** Editor type errors, shown beside the check results but never counted as a check. */
-function TypeCheckNote({ issues }: { issues?: TypeIssue[] }) {
-  const shown = issues?.slice(0, 5) ?? []
-  return (
-    <div className={`type-check ${issues?.length ? 'type-check-errors' : ''}`}>
-      <p>
-        <Icon name={issues && !issues.length ? 'check' : 'alert'} /> {typeCheckSummary(issues)}
-      </p>
-      {shown.length > 0 && (
-        <ul>
-          {shown.map(issue => (
-            <li key={`${issue.file}:${issue.line}:${issue.message}`}>
-              <code>
-                {issue.file}:{issue.line}
-              </code>{' '}
-              {issue.message}
-            </li>
-          ))}
-          {issues!.length > shown.length && <li>…and {issues!.length - shown.length} more; hover the red underlines in the editor.</li>}
-        </ul>
-      )}
-      <p className="type-check-note">Separate from the checks above. It does not prove the types the brief asks for.</p>
     </div>
   )
 }

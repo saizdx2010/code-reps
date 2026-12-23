@@ -72,3 +72,18 @@ test('a topic saved under an old label is ignored instead of hiding every rep', 
   await expect(page.locator('#catalog-pane-title')).toHaveText('Start here')
   await expect(page.locator('.catalog-list .list-row').first()).toBeVisible()
 })
+
+test('the landing shelf offers every area, and an area opens at its first topic with a rep to do', async ({ page }) => {
+  await page.goto('/#/practice')
+  const areas = page.locator('.catalog-areas')
+  await expect(areas.getByRole('button')).toHaveCount(catalogAreas.length)
+  await expect(areas.getByRole('button', { name: /^Language & problem solving/ })).toContainText(/8 topics · 0 of \d+ done/)
+  await areas.getByRole('button', { name: /^Algorithms & data structures/ }).press('Enter')
+  await expect(page.locator('#catalog-pane-title')).toHaveText('Sort and merge')
+  // The areas belong to the landing shelf only: a topic ends with the next topic, and a filter keeps to its matches.
+  await expect(areas).toHaveCount(0)
+  await topicButton(page, 'Start here').click()
+  await expect(areas).toBeVisible()
+  await chooseOption(page.getByLabel('Level', { exact: true }), { label: 'Beginner' })
+  await expect(areas).toHaveCount(0)
+})

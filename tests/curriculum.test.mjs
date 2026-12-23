@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { repPracticeContext, pathApplications, repCurriculumRole, repCurriculumEvidence } from '../src/curriculum.ts'
 import { getAllJourneys } from '../src/learning.ts'
 import { paths } from '../src/path.ts'
-import { capstones } from '../src/fluency.ts'
+import { capstones } from '../src/capstones.ts'
 
 test('authored path applications link to existing project milestones', () => {
   for (const [pathId, applications] of Object.entries(pathApplications)) {

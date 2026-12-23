@@ -251,15 +251,14 @@ summary,
     box-shadow var(--motion-fast) var(--motion-ease),
     text-decoration-color var(--motion-fast) var(--motion-ease);
 }
-.starting-options button,
-.path-choices button {
+.starting-options button {
   transition:
     transform 260ms var(--motion-spring),
     border-color var(--motion-fast) var(--motion-ease),
     background-color var(--motion-fast) var(--motion-ease),
     box-shadow 260ms var(--motion-ease);
 }
-.continue-panel,
+.lead-card,
 .hub-cards > .hub-panel {
   transition:
     border-color var(--motion-fast) var(--motion-ease),
@@ -274,16 +273,12 @@ summary {
   border-radius: var(--radius-control);
 }
 @media (hover: hover) and (pointer: fine) {
-  .starting-options button:hover:not(:disabled),
-  .path-choices button:hover:not(:disabled) {
+  .starting-options button:hover:not(:disabled) {
     transform: translateY(-2px);
     border-color: var(--accent);
     box-shadow: 0 5px 16px #293e3310;
   }
-  .path-choices button:hover:not(:disabled) {
-    background: var(--surface);
-  }
-  .continue-panel:hover,
+  .lead-card:hover,
   .hub-cards > .hub-panel:hover {
     border-color: var(--accent);
   }
@@ -374,8 +369,7 @@ summary {
   .ui-icon {
     transform: none !important;
   }
-  .starting-options button:hover,
-  .path-choices button:hover {
+  .starting-options button:hover {
     transform: none !important;
   }
   .button-ripple,
@@ -649,7 +643,7 @@ summary {
     background-color var(--motion-fast) var(--motion-ease);
 }
 /* The next node announces itself once when the trail arrives, then stays still. */
-.trail-node.is-next .trail-marker {
+.trail-node.is-lead .trail-marker {
   animation: next-ring 1100ms var(--motion-ease) 420ms 2 both;
 }
 @keyframes next-ring {
@@ -757,8 +751,6 @@ form.hub-panel,
 .preview-viewport,
 .preview-stale,
 .plan-days > li,
-.paths-main > .quiet-line,
-.path-overview h2 + p,
 .path-goal p > span {
   animation: notice-rise 240ms var(--motion-ease) both;
 }
@@ -871,19 +863,29 @@ form.hub-panel,
   color: var(--accent);
 }
 
-/* Track and starting cards lift on hover and settle on press. */
-.starting-options button:active:not(:disabled),
-.path-choices button:active:not(:disabled) {
+/* Starting cards lift on hover and settle on press. */
+.starting-options button:active:not(:disabled) {
   transform: translateY(0) scale(0.99);
   transition-duration: 90ms;
 }
 
 /* Progress fills grow from the left when a page arrives. */
-.path-progress span,
-.topic-meter > span,
-.skill-ladder-bar {
+.topic-meter > span {
   transform-origin: left center;
   animation: fill-grow 720ms var(--motion-ease) 160ms both;
+}
+/* The trail's and the ladder's marks draw in from the first when they arrive. */
+.track-marks,
+.skill-marks {
+  animation: marks-draw 620ms var(--motion-ease) 120ms both;
+}
+@keyframes marks-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
 }
 /* A rep finished since the trail last showed it: its check pops in and the walked line grows into it, once. */
 .trail-node.is-fresh .trail-marker {
@@ -903,8 +905,8 @@ form.hub-panel,
   animation: mark-pop 320ms var(--motion-spring) 180ms both;
 }
 .today-meter > .is-fresh {
-  transform-origin: left center;
-  animation: fill-grow 560ms var(--motion-ease) 220ms both;
+  transform-origin: bottom center;
+  animation: line-grow 420ms var(--motion-ease) 220ms both;
 }
 .today-done.is-fresh {
   animation: notice-rise 240ms var(--motion-ease) 480ms both;
@@ -1097,22 +1099,6 @@ form.hub-panel,
   }
 }
 
-/* Progress statistics and track cards arrive in a short cascade. */
-.progress-summary > div,
-.track-map .path-choices > button {
-  animation: rise-arrive 320ms var(--motion-ease) both;
-}
-.progress-summary > div:nth-child(2),
-.track-map .path-choices > button:nth-child(2) {
-  animation-delay: 35ms;
-}
-.progress-summary > div:nth-child(3),
-.track-map .path-choices > button:nth-child(3) {
-  animation-delay: 70ms;
-}
-.progress-summary > div:nth-child(n + 4) {
-  animation-delay: 105ms;
-}
 @keyframes rise-arrive {
   from {
     opacity: 0;
@@ -1156,8 +1142,7 @@ form.hub-panel,
   .trail-node:has(> button:hover) .trail-marker,
   .trail-node:has(> button:focus-visible) .trail-marker,
   .list-row > button:active,
-  .starting-options button:active,
-  .path-choices button:active {
+  .starting-options button:active {
     transform: none !important;
   }
   .brand:hover .brand-mark,

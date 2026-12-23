@@ -557,6 +557,7 @@
   padding: 0;
 }
 .day-picker legend {
+  padding: 0;
   margin-bottom: 10px;
   font-size: 14px;
   color: var(--muted);
@@ -839,10 +840,6 @@
 }
 
 /* Browsing pages disclose secondary explanations and supporting evidence. */
-.learning-hub .page-header p {
-  font-size: 15px;
-  line-height: 1.5;
-}
 .learning-hub .info-note p {
   font-size: 14px;
   line-height: 1.6;

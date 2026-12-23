@@ -9,7 +9,8 @@ import type { FluencyState } from './fluency'
 import type { PortableRecord } from './portability'
 import { paths } from './path'
 import { repTitle } from './rep-index.ts'
-import { retroNoteBody, retroQuestions, weeklyRetro } from './retro.ts'
+import { useSessionPreference } from './useSessionPreference'
+import { retroNoteBody, retroQuestions, reviewAnswers, weeklyRetro } from './retro.ts'
 import { goToView } from './ui-navigation'
 import { calendarFile } from './calendar-file'
 import { canInstall, install, installed, onInstallChange } from './install-prompt'
@@ -140,10 +141,11 @@ export function LearningPlan({ state, update, history, openRep, reviewRep, candi
   )
 }
 
-/** A short look back at the last seven days. Saving writes one ordinary Notebook note; nothing else is stored. */
+/** A tab-local draft becomes an ordinary Notebook note when the learner saves it. */
 function WeekInReview({ state, update, history, now }: Pick<Props, 'state' | 'update' | 'history'> & { now: number }) {
   const retro = useMemo(() => weeklyRetro(history, now), [history, now])
-  const [answers, setAnswers] = useState<string[]>(() => retroQuestions.map(() => ''))
+  const [draft, setDraft] = useSessionPreference<string>('weekly-reflection', '[]')
+  const answers = reviewAnswers(draft)
   const [message, setMessage] = useState('')
   const written = answers.some(answer => answer.trim())
   const change = retro.attempts - retro.previousAttempts
@@ -157,8 +159,12 @@ function WeekInReview({ state, update, history, now }: Pick<Props, 'state' | 'up
       kind: 'note' as const,
       updatedAt: new Date(now).toISOString(),
     }
+    if (note.body.length > 20_000) {
+      setMessage(`Shorten your review by ${note.body.length - 20_000} characters to fit the Notebook entry.`)
+      return
+    }
     if (update({ ...state, notes: [note, ...state.notes] })) {
-      setAnswers(retroQuestions.map(() => ''))
+      setDraft('[]')
       setMessage('Saved to your Notebook.')
     } else setMessage('Your review could not be saved. Your writing is still here.')
   }
@@ -205,6 +211,17 @@ function WeekInReview({ state, update, history, now }: Pick<Props, 'state' | 'up
       ) : (
         <p className="week-review-reps">Reps this week: {retro.reps.map(repTitle).join(', ')}.</p>
       )}
+      {retro.highlights.length > 0 && (
+        <section className="week-highlights">
+          <h3>Personal bests</h3>
+          <ul>
+            {retro.highlights.map(highlight => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
+          <p>What did you do differently this time?</p>
+        </section>
+      )}
       {retroQuestions.map((question, index) => (
         <label key={question} className="week-review-question">
           {question}
@@ -213,7 +230,7 @@ function WeekInReview({ state, update, history, now }: Pick<Props, 'state' | 'up
             value={answers[index]}
             onChange={event => {
               setMessage('')
-              setAnswers(current => current.map((answer, at) => (at === index ? event.target.value : answer)))
+              setDraft(JSON.stringify(answers.map((answer, at) => (at === index ? event.target.value : answer))))
             }}
           />
         </label>

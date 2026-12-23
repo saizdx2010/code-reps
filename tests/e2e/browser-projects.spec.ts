@@ -66,3 +66,47 @@ test('the DevOps hero project opens, links its preparation, and records a learne
   await project.getByRole('button', { name: 'Name the step that failed a job' }).click()
   await expect(page.getByRole('heading', { name: 'Name the step that failed a job', exact: true })).toBeVisible()
 })
+
+test('a project shows its milestones beside it, marks the finished ones, and opens the next', async ({ page }) => {
+  await page.goto('/#/projects')
+  await page.evaluate(() =>
+    localStorage.setItem(
+      'code-reps:profile:default:history:v1',
+      JSON.stringify([
+        {
+          id: 'new',
+          repId: 'frontend-visible-items',
+          completedAt: '2026-02-02T12:00:00Z',
+          plan: '',
+          code: 'c',
+          explanation: '',
+          hintCount: 0,
+        },
+        {
+          id: 'old',
+          repId: 'frontend-visible-items',
+          completedAt: '2026-01-02T12:00:00Z',
+          plan: '',
+          code: 'c',
+          explanation: '',
+          hintCount: 2,
+        },
+      ]),
+    ),
+  )
+  await page.reload()
+  const project = page.getByRole('article', { name: 'A reliable team directory' })
+  await expect(project).toContainText('1 of 4 milestones completed')
+  const steps = project.getByRole('list', { name: /^Milestones for/ }).getByRole('listitem')
+  await expect(steps).toHaveCount(4)
+  // The latest attempt speaks for the milestone.
+  await expect(steps.first()).toContainText(/Completed Feb 2, 2026 · No hints/)
+  await expect(project.getByText('Next', { exact: true })).toHaveCount(1)
+  const about = (await project.getByRole('heading', { level: 3 }).boundingBox())!
+  expect((await steps.first().boundingBox())!.x).toBeGreaterThan(about.x + 400)
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect((await steps.first().boundingBox())!.x).toBeLessThan(40)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await steps.filter({ hasText: 'Next' }).getByRole('button').click()
+  await expect(page).toHaveURL(/#\/practice\/frontend-view-state$/)
+})

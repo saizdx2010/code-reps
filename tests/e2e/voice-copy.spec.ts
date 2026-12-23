@@ -51,8 +51,8 @@ test('Trail shows one compact secondary list when a saved draft offers another c
   await page.getByLabel('Your plan', { exact: true }).fill('Keep the greeting and update the name.')
   await page.goto('/#/home')
   await expect(page.getByText("Choose today's practice", { exact: true })).toHaveCount(0)
-  const waiting = page.locator('.list-group').filter({ hasText: 'Also waiting' })
-  expect(await waiting.locator('.list-row').count()).toBeLessThanOrEqual(2)
+  const waiting = page.getByRole('region', { name: 'Or pick something else' })
+  await expect(waiting.locator('.list-row')).toHaveCount(1)
 })
 
 test('task limits remain visible outside the assessment disclosure', async ({ page }) => {
@@ -77,7 +77,7 @@ test('main pages never stack two dividers with nothing between them', async ({ p
     for (const hash of ['#/home', '#/paths', '#/practice', '#/progress', '#/learn']) {
       await page.goto(`/${hash}`)
       await expect(page.locator('h1')).toBeVisible()
-      if (hash === '#/home') await expect(page.locator('.list-group').filter({ hasText: 'Also waiting' })).toBeVisible()
+      if (hash === '#/home') await expect(page.getByRole('region', { name: 'Or pick something else' })).toBeVisible()
       await expectNoStackedDividers(page, `${hash} at ${width}px`)
     }
   }

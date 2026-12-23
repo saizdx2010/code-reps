@@ -101,8 +101,8 @@ test('Progress counts this week against a target the learner chooses', async ({ 
 test('before anything today, Trail offers the smallest day that still counts', async ({ page }) => {
   // Nothing is due yet, so the next-practice panel asks for a new rep; finished reps make a short one available.
   await seed(page, [record('declare-variables', 2), record('count-even-numbers', 1)])
-  const one = page.locator('.today-one')
+  const one = page.getByRole('button', { name: /^Just one rep/ })
   await expect(one).toContainText('Short on time?')
-  await one.getByRole('button', { name: /^Just one/ }).click()
+  await one.click()
   await expect(page).toHaveURL(/#\/practice\/[a-z0-9-]+$/)
 })

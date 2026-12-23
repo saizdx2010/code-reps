@@ -1,5 +1,5 @@
 import { compileSolution } from './compile-solution.ts'
-import { repSourceLoaders } from './rep-chunks.ts'
+import { workerSourceLoaders } from './rep-chunks.ts'
 import { runBreakIt, runRepChecksAsync } from './run-rep.ts'
 import type { SqliteFactory } from './sqlite-task.ts'
 import type { Rep } from './rep-types.ts'
@@ -11,7 +11,7 @@ import type { ConsoleSources, RawRequest } from './request-console.ts'
 import type { ToyKind } from './toy-session'
 
 // `source` names the rep's content chunk, so the worker does not need the catalog to find it.
-type RunRequest = { code: string; repId: string; source?: string }
+type RunRequest = { code: string; repId: string; source?: string; customCases?: Rep['checks']; traceInput?: unknown[] }
 type PrepareRequest = { prepare: string; source?: string }
 type Prepared = { rep: Rep; createDatabase?: SqliteFactory }
 
@@ -19,7 +19,8 @@ type Prepared = { rep: Rep; createDatabase?: SqliteFactory }
 // loads that rep's content and any SQLite engine before Run is pressed.
 let prepared: { repId: string; promise: Promise<Prepared> } | undefined
 async function loadRep(repId: string, source: string | undefined): Promise<Rep> {
-  const loader = source && Object.hasOwn(repSourceLoaders, source) ? repSourceLoaders[source as keyof typeof repSourceLoaders] : undefined
+  const loader =
+    source && Object.hasOwn(workerSourceLoaders, source) ? workerSourceLoaders[source as keyof typeof workerSourceLoaders] : undefined
   const rep = loader?.pick(await loader.load()).reps.find(item => item.id === repId)
   if (!rep) throw new Error('This rep could not be found.')
   return rep
@@ -92,6 +93,16 @@ self.onmessage = async (event: MessageEvent<RunRequest | PrepareRequest | { comp
       throw new Error('This rep could not be loaded. Your code is still here; try running the checks again.')
     }
     self.postMessage({ ready: true })
+    if (data.traceInput) {
+      const { traceSolution } = await import('./trace-solution.ts')
+      self.postMessage({ results: [], recording: await traceSolution(data.code, ready.rep.functionName, data.traceInput) })
+      return
+    }
+    if (data.customCases) {
+      const custom = { ...ready.rep, checks: data.customCases }
+      self.postMessage({ results: await runRepChecksAsync(data.code, custom) })
+      return
+    }
     // A Break it hunt also sends back each try as recomputed here, which the hunt saves and shows.
     self.postMessage(
       ready.rep.breakIt

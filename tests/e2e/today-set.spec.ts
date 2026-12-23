@@ -87,7 +87,7 @@ test('Home shows the quick warm-up inside the Today column, as before', async ({
     [record('make-arrays', 9), record('sum-positive-numbers', 6), record('count-words', 4)],
   )
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Quick warm-up' })).toContainText('3 short reps you finished before')
+  await expect(page.getByRole('button', { name: /^Quick warm-up/ })).toContainText('3 short reps you finished before')
 })
 
 test('a set whose main rep has a trace ends with a cool-down: the trace in predict mode', async ({ page }) => {

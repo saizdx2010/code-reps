@@ -32,7 +32,7 @@ test('undo restores the language basics in the same visit', async ({ page }) => 
   await expect(ring(page)).toHaveText('Declare a value')
 })
 
-test('with two drafts, the panel, the trail, and Also waiting never disagree', async ({ page }) => {
+test('with two drafts, the panel, the trail, and the other choices never disagree', async ({ page }) => {
   await page.goto('/#/home')
   for (const rep of ['basic-types', 'make-arrays']) {
     await page.goto(`/#/practice/${rep}`)
@@ -43,9 +43,9 @@ test('with two drafts, the panel, the trail, and Also waiting never disagree', a
   await page.goto('/#/home')
   const title = (await page.locator('#continue-heading').textContent())!
   await expect(ring(page)).toHaveText(title)
-  const waiting = page.locator('.list-group').filter({ hasText: 'Also waiting' })
+  const waiting = page.getByRole('region', { name: 'Or pick something else' })
   await expect(waiting).not.toContainText(title)
-  await expect(waiting.locator('.status-chip')).toHaveText('In progress')
+  await expect(waiting.locator('.list-row').first()).toContainText('In progress')
   await expect(page.locator('button[aria-current="step"]')).toContainText('Next · In progress')
   // Starting-point advice is for an empty first visit only.
   await expect(page.getByRole('button', { name: 'Skip the language basics' })).toHaveCount(0)

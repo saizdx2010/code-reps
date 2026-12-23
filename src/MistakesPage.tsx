@@ -26,7 +26,7 @@ export function MistakesPage({ history, now, onOpenRep, onOpenLesson }: Props) {
     <main className="progress-main mistakes-main">
       <PageHeader
         title="Mistakes"
-        description="Tags you chose while reviewing finished reps, grouped over time."
+        description="Tags you chose while reviewing reps, over time."
         actions={<JournalTabs view="mistakes" onNavigate={goToView} />}
       />
       <InfoNote label="What this shows">

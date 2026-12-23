@@ -46,12 +46,13 @@ type PathId = (typeof paths)[number]['id']
 
 /** Foundations is the shared root; every other track builds on it. Paths keep their own rep lists for badges and goals. */
 export const foundationsPathId: PathId = 'typescript'
-export const trackGroups: { title: string; pathIds: PathId[] }[] = [
-  { title: 'Then go further', pathIds: ['algorithms-data-structures', 'pattern-recognition', 'frontend', 'sql', 'backend', 'devops'] },
-]
 
-/** The track each one builds on, as reading guidance on the track picker. Nothing is locked, dimmed, or reordered by it. */
+/** The track each one builds on, as reading guidance on the All tracks map. Nothing is locked, dimmed, or reordered by it. */
 export const trackBuildsOn: Partial<Record<PathId, PathId>> = { sql: foundationsPathId, backend: 'sql', devops: 'backend' }
+
+/** The track each one hangs from on the map; only Foundations, the root, has none. */
+export const trackParent = (id: PathId): PathId | undefined =>
+  id === foundationsPathId ? undefined : (trackBuildsOn[id] ?? foundationsPathId)
 
 const repsOf = (pathId: PathId) => new Set<string>(paths.find(path => path.id === pathId)!.stages.flatMap(stage => stage.repIds))
 const foundationsRepIds = repsOf(foundationsPathId)

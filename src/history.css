@@ -1,72 +1,124 @@
 /* Journal → Attempts. Loaded with the page, so its styles stay out of the startup bundle. */
+.history-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) auto 1fr;
+  align-items: center;
+  gap: 8px 16px;
+}
+.history-tools > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.history-filter-toggle .ui-icon {
+  transition: rotate var(--motion-fast) var(--motion-ease);
+}
+.history-filter-toggle[aria-expanded='true'] .ui-icon {
+  rotate: 180deg;
+}
 .history-main .filter-bar {
-  margin-bottom: 16px;
+  animation: rise-arrive 200ms var(--motion-ease) both;
 }
 .history-list {
+  margin-top: 24px;
+}
+/* A day's date stands beside its attempts, and stays in view while a long day scrolls past. */
+.history-day {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  border-top: 1px solid var(--border);
+}
+.history-day > h2 {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  margin: 0;
+  padding: 16px 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.history-day > ol {
+  min-width: 0;
+  margin: 0;
   padding: 0;
-  margin: 26px 0 0;
   list-style: none;
 }
-.history-list > li {
-  position: relative;
-  border-bottom: 1px solid var(--border);
+.history-day li + li {
+  border-top: 1px solid var(--border);
 }
-/* One line per attempt: the rep and when it was finished open its review; Open rep sits at the line's end. */
 .history-list summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 16px;
-  min-height: var(--control-height);
-  padding: 14px 140px 14px 0;
+  display: grid;
+  grid-template-columns: 12px auto minmax(0, 1fr) auto 76px 18px;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 50px;
+  margin-block: 3px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
   list-style: none;
   cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease);
 }
 .history-list summary::-webkit-details-marker {
   display: none;
 }
-.history-list summary::after {
-  content: '';
-  position: absolute;
-  top: 22px;
-  right: 8px;
-  width: 18px;
-  height: 18px;
-  background: var(--muted);
-  mask: var(--icon-chevron) center / contain no-repeat;
-  transition: rotate var(--motion-fast) var(--motion-ease);
-}
-.history-list details[open] > summary::after {
-  rotate: 180deg;
-}
 .history-list summary > strong {
   font-size: var(--type-card);
   font-weight: 600;
-  transition: color var(--motion-fast) var(--motion-ease);
+  line-height: 24px;
 }
-/* Hover and focus turn the rep name and its chevron accent, the row's one interaction. */
-@media (hover: hover) and (pointer: fine) {
-  .history-list summary:hover > strong {
-    color: var(--accent);
-  }
-  .history-list summary:hover::after {
-    background: var(--accent);
-  }
-}
-.history-list summary:focus-visible > strong {
-  color: var(--accent);
-}
-.history-list summary > span {
+.history-list summary > :is(span, time) {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
-.history-list .attempt-open {
-  position: absolute;
-  top: 12px;
-  right: 36px;
+.history-list time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.history-list summary .ui-icon {
+  color: var(--muted);
+  transition: rotate var(--motion-fast) var(--motion-ease);
+}
+.history-list details[open] > summary .ui-icon {
+  rotate: 180deg;
+}
+.attempt-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.attempt-mark[data-hints] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* The row's one interaction: a tint across the line it opens. */
+.history-list summary:focus-visible {
+  background: var(--surface-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .history-list summary:hover {
+    background: var(--surface-2);
+  }
 }
 .history-list details[open] {
-  padding-bottom: 16px;
+  padding: 0 12px 20px 38px;
+}
+.history-list details[open] > summary {
+  margin-inline: -38px -12px;
+}
+.attempt-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  font-size: 14px;
+}
+.attempt-facts > button {
+  margin-left: auto;
 }
 .history-list h3 {
   font-size: var(--type-card);
@@ -76,6 +128,7 @@
   margin: 0;
   color: var(--muted);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .history-list pre {
   max-height: 400px;
@@ -88,19 +141,58 @@
 .attempt-comparison > div {
   min-width: 0;
 }
+.attempt-comparison h4 {
+  margin: 20px 0 4px;
+}
 .attempt-comparison h5 {
   color: var(--muted);
   margin: 20px 0 8px;
   font-size: 14px;
 }
-/* Journal: search stays in view; its filters share the Library's disclosure. */
-.history-search {
-  display: grid;
-  gap: 7px;
-  max-width: 420px;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 14px;
+@media (max-width: 700px) {
+  .history-tools {
+    grid-template-columns: 1fr auto;
+  }
+  .history-tools > p {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .history-day {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .history-day > h2 {
+    position: static;
+    padding: 16px 0 2px;
+    color: var(--muted);
+  }
+  /* The rep's name takes the line; how it went sits under it, and the topic gives way. */
+  .history-list summary {
+    grid-template-columns: 12px auto minmax(0, 1fr) 18px;
+    margin-inline: -8px;
+    padding: 8px;
+  }
+  .history-list summary > strong {
+    grid-column: 2 / 4;
+  }
+  .attempt-topic {
+    display: none;
+  }
+  .attempt-hints {
+    grid-area: 2 / 2;
+  }
+  .history-list time {
+    grid-area: 2 / 3;
+    text-align: left;
+  }
+  .history-list summary .ui-icon {
+    grid-area: 1 / 4 / 3;
+  }
+  .history-list details[open] {
+    padding: 0 0 20px;
+  }
+  .history-list details[open] > summary {
+    margin-inline: -8px;
+  }
 }
 @media (max-width: 600px) {
   .attempt-comparison {

@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildTrail } from '../src/trail-map.ts'
-import { foundationsPathId, pathExternalProjects, stageCoveredByFoundations, trackGroups } from '../src/curriculum.ts'
+import { foundationsPathId, pathExternalProjects, stageCoveredByFoundations, trackParent } from '../src/curriculum.ts'
 import { browserProjects, serviceProjects } from '../src/browser-projects.ts'
 import { paths } from '../src/path.ts'
 import { stageTexts, trackDescriptions } from '../src/path-text.ts'
 
 const fresh = { completed: () => false, inProgress: () => false, recallReady: () => true, lessonChecked: () => false }
 
-test('every path has one home: Foundations or exactly one track group', () => {
-  const grouped = trackGroups.flatMap(group => group.pathIds)
-  assert.equal(new Set(grouped).size, grouped.length)
-  assert.deepEqual([foundationsPathId, ...grouped].sort(), paths.map(path => path.id).sort())
+test('the track map grows from Foundations and holds every path once', () => {
+  const reach = id => [id, ...paths.filter(path => trackParent(path.id) === id).flatMap(path => reach(path.id))]
+  assert.deepEqual(
+    reach(foundationsPathId),
+    paths.map(path => path.id),
+  )
 })
 
 test('trail keeps every path rep in order and interleaves each lesson once before its first rep', () => {

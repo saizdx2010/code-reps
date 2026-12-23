@@ -277,6 +277,7 @@ export const repLevels: Record<string, RepLevel> = {
   'react-stale-request': 3,
   'sqlite-customer-totals': 2,
   'sqlite-restock-upsert': 2,
+  'project-seat-api': 3,
   // Accessible DOM interactions.
   'react-channel-counter': 2,
   'dom-disclosure': 2,
