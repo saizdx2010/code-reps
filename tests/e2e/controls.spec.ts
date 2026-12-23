@@ -57,7 +57,7 @@ test('custom calendar handles month boundaries, leap days, cancellation, and rel
     ),
   )
   await page.reload()
-  await page.locator('.history-filters > summary').click()
+  await page.getByRole('button', { name: /^Filters/ }).click()
   const date = page.getByRole('button', { name: 'Date', exact: true })
   await date.click()
   const calendar = page.getByRole('dialog')

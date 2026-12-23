@@ -870,13 +870,13 @@ form.hub-panel,
 }
 
 /* Progress fills grow from the left when a page arrives. */
-.topic-meter > span,
-.skill-ladder-bar {
+.topic-meter > span {
   transform-origin: left center;
   animation: fill-grow 720ms var(--motion-ease) 160ms both;
 }
-/* The trail's marks draw in from the first stage when it arrives. */
-.track-marks {
+/* The trail's and the ladder's marks draw in from the first when they arrive. */
+.track-marks,
+.skill-marks {
   animation: marks-draw 620ms var(--motion-ease) 120ms both;
 }
 @keyframes marks-draw {
@@ -1099,19 +1099,6 @@ form.hub-panel,
   }
 }
 
-/* Progress statistics arrive in a short cascade. */
-.progress-summary > div {
-  animation: rise-arrive 320ms var(--motion-ease) both;
-}
-.progress-summary > div:nth-child(2) {
-  animation-delay: 35ms;
-}
-.progress-summary > div:nth-child(3) {
-  animation-delay: 70ms;
-}
-.progress-summary > div:nth-child(n + 4) {
-  animation-delay: 105ms;
-}
 @keyframes rise-arrive {
   from {
     opacity: 0;

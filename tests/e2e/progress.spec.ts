@@ -40,7 +40,10 @@ test('a due review leads the page, and every journey skill is counted once on th
   await expect(rung('practising')).toHaveText('1')
   const counts = await page.locator('.skill-ladder-legend b').allTextContents()
   const total = counts.reduce((sum, value) => sum + Number(value), 0)
-  await expect(page.locator('.skill-ladder dt small')).toContainText(`${total} journey skills`)
+  await expect(page.locator('.skill-ladder small')).toContainText(`${total} journey skills`)
+  // The drawn marks agree with the counts: one per skill.
+  await expect(page.locator('.skill-marks i')).toHaveCount(total)
+  await expect(page.locator('.skill-marks [data-rung="independent"]')).toHaveCount(2)
   await next.getByRole('button', { name: /Start review/ }).click()
   await expect(page).toHaveURL(/#\/practice\/count-above-threshold$/)
 })

@@ -8,6 +8,8 @@ import { DateInput } from './DateInput'
 import { Input, Select } from './Input'
 import { Button } from './Button'
 import { EmptyState, PageHeader } from './Layout'
+import { Icon } from './Icon'
+import { dayLabel, groupByDay, timeLabel } from './day-groups.ts'
 import { formatDate, plural } from './ui-copy.ts'
 import { useSessionPreference } from './useSessionPreference'
 import './history.css'
@@ -23,9 +25,9 @@ type AttemptRecord = {
   difficulty?: Difficulty
   confidence?: Confidence
 }
-type Props = { history: AttemptRecord[]; categories: string[]; journalTabs: ReactNode; openRep: (id: string) => void }
+type Props = { history: AttemptRecord[]; now: number; categories: string[]; journalTabs: ReactNode; openRep: (id: string) => void }
 
-export function HistoryPage({ history, categories, journalTabs, openRep }: Props) {
+export function HistoryPage({ history, now, categories, journalTabs, openRep }: Props) {
   const [historyQuery, setHistoryQuery] = useSessionPreference<string>('historyQuery', '')
   const [historySkill, setHistorySkill] = useSessionPreference<string>('historySkill', '')
   const [historyDifficulty, setHistoryDifficulty] = useSessionPreference<string>('historyDifficulty', '')
@@ -66,9 +68,12 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
         }),
     [history, query, historySkill, historyDifficulty, historyDate],
   )
+  const days = useMemo(() => groupByDay(visibleHistory), [visibleHistory])
   // The filters start folded at every width: search covers most needs, and the attempts come first.
   const [filterPanel, setFilterPanel] = useSessionPreference<'open' | 'closed'>('history-filters', 'closed')
+  const filtersOpen = filterPanel === 'open'
   const activeFilters = [historySkill, historyDifficulty, historyDate].filter(Boolean).length
+  const narrowed = Boolean(query) || activeFilters > 0
   function clearFilters() {
     setHistoryQuery('')
     setHistorySkill('')
@@ -87,23 +92,31 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
         <EmptyState title="No completed attempts yet.">Finish a rep to save your first one here.</EmptyState>
       ) : (
         <>
-          <label className="history-search">
-            Find an attempt
+          <div className="history-tools">
             <Input
               type="search"
+              aria-label="Find an attempt"
               value={historyQuery}
               onChange={event => setHistoryQuery(event.target.value)}
               placeholder="Rep, skill, plan, explanation or code…"
             />
-          </label>
-          {/* Like the Library, the filters fold away on narrow screens so the attempts come first. */}
-          <details
-            className="catalog-filters history-filters"
-            open={filterPanel === 'open'}
-            onToggle={event => setFilterPanel(event.currentTarget.open ? 'open' : 'closed')}
-          >
-            <summary>Filters{activeFilters > 0 && <span>{activeFilters} active</span>}</summary>
-            <div className="filter-bar" aria-label="History filters">
+            <Button
+              variant="text"
+              className="history-filter-toggle"
+              aria-expanded={filtersOpen}
+              aria-controls="history-filters"
+              onClick={() => setFilterPanel(filtersOpen ? 'closed' : 'open')}
+            >
+              Filters{activeFilters > 0 && ` · ${activeFilters} active`}
+              <Icon name="chevron" />
+            </Button>
+            <p aria-live="polite">
+              {visibleHistory.length} {narrowed && 'matching '}
+              {plural(visibleHistory.length, 'attempt')}
+            </p>
+          </div>
+          {filtersOpen && (
+            <div id="history-filters" className="filter-bar" role="group" aria-label="History filters">
               <label>
                 Skill
                 <Select aria-label="Skill" value={historySkill} onChange={event => setHistorySkill(event.target.value)}>
@@ -132,15 +145,19 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
                 Clear filters
               </Button>
             </div>
-          </details>
-          <p className="utility-note" aria-live="polite">
-            {visibleHistory.length} matching {plural(visibleHistory.length, 'attempt')}
-          </p>
-          <ol className="history-list">
-            {visibleHistory.map(record => (
-              <AttemptRow key={record.id} record={record} previous={previousAttempts.get(record.id)} openRep={openRep} />
+          )}
+          <div className="history-list">
+            {days.map(({ day, items }) => (
+              <section key={day} className="history-day" aria-labelledby={`history-day-${day}`}>
+                <h2 id={`history-day-${day}`}>{dayLabel(day, now)}</h2>
+                <ol>
+                  {items.map(record => (
+                    <AttemptRow key={record.id} record={record} previous={previousAttempts.get(record.id)} openRep={openRep} />
+                  ))}
+                </ol>
+              </section>
             ))}
-          </ol>
+          </div>
           {!visibleHistory.length && (
             <EmptyState
               title="No attempts match these filters."
@@ -160,6 +177,7 @@ export function HistoryPage({ history, categories, journalTabs, openRep }: Props
 }
 
 const openAttempts = new Set<string>()
+const hintsUsed = (count: number) => (count ? `${count} ${plural(count, 'hint')} used` : 'No hints')
 
 function AttemptRow({ record, previous, openRep }: { record: AttemptRecord; previous?: AttemptRecord; openRep: (id: string) => void }) {
   const item = repById.get(record.repId)
@@ -171,19 +189,24 @@ function AttemptRow({ record, previous, openRep }: { record: AttemptRecord; prev
     } else openAttempts.delete(record.id)
   }
   return (
-    // One line per attempt: the rep and when are the disclosure that reviews it; Open rep sits at the line's end.
+    // One line per attempt, and the whole line opens its work. The mark is filled when no hint was used, as on Skills.
     <li data-attempt-id={record.id}>
       <details className="attempt-review" onToggle={event => toggle(event.currentTarget.open)}>
         <summary onClick={() => setShowWork(true)}>
+          <i className="attempt-mark" data-hints={record.hintCount > 0 || undefined} aria-hidden="true" />
           <strong>{item?.title ?? 'Unknown rep'}</strong>
-          <span>
-            {formatDate(record.completedAt, true)} · {record.hintCount} {plural(record.hintCount, 'hint')} used
-          </span>
+          <span className="attempt-topic">{item && catalogTopic(item)}</span>
+          <span className="attempt-hints">{hintsUsed(record.hintCount)}</span>
+          <time dateTime={record.completedAt}>{timeLabel(record.completedAt)}</time>
+          <Icon name="chevron" />
         </summary>
         {showWork && (
           <>
-            {record.difficulty && <p className="reflection-detail">Difficulty: {difficultyLabels[record.difficulty]}</p>}
-            {record.confidence && <p className="reflection-detail">Confidence: {confidenceLabels[record.confidence]}</p>}
+            <div className="attempt-facts">
+              {record.difficulty && <p className="reflection-detail">Difficulty: {difficultyLabels[record.difficulty]}</p>}
+              {record.confidence && <p className="reflection-detail">Confidence: {confidenceLabels[record.confidence]}</p>}
+              {item && <Button onClick={() => openRep(item.id)}>Open rep</Button>}
+            </div>
             {previous ? (
               <section className="attempt-compare">
                 <h3>Since your previous attempt</h3>
@@ -199,11 +222,6 @@ function AttemptRow({ record, previous, openRep }: { record: AttemptRecord; prev
           </>
         )}
       </details>
-      {item && (
-        <Button variant="text" className="attempt-open" onClick={() => openRep(item.id)}>
-          Open rep
-        </Button>
-      )}
     </li>
   )
 }
@@ -217,9 +235,7 @@ function AttemptWork({ heading, record }: { heading?: string; record: AttemptRec
           <h4>
             {heading} · {formatDate(record.completedAt, true)}
           </h4>
-          <p>
-            {record.hintCount} {plural(record.hintCount, 'hint')} used
-          </p>
+          <p>{hintsUsed(record.hintCount)}</p>
         </>
       )}
       {record.plan.trim() && (

@@ -437,7 +437,7 @@ export function AppRoutes(props: Props) {
             <RouteLoading title="Attempt history" status="Opening your attempt history…" className="history-main" actions={journalTabs} />
           }
         >
-          <HistoryPage history={history} categories={categories} journalTabs={journalTabs} openRep={openRep} />
+          <HistoryPage history={history} now={now} categories={categories} journalTabs={journalTabs} openRep={openRep} />
         </Suspense>
       )
     default:

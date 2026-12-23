@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { chooseOption } from './helpers'
 
 test('Journal finds saved work and compares it with the previous attempt outside the results', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
@@ -36,7 +37,7 @@ test('Journal finds saved work and compares it with the previous attempt outside
   }
   await rows.locator('summary').press('Enter')
   await expect(rows.locator('code')).toHaveText(['return first', 'return winner'])
-  await expect(rows.locator('.attempt-comparison > div > p:first-of-type')).toHaveText(['2 hints used', '0 hints used'])
+  await expect(rows.locator('.attempt-comparison > div > p:first-of-type')).toHaveText(['2 hints used', 'No hints'])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   await search.fill('return first')
   await rows.locator('summary').press('Enter')
@@ -75,11 +76,52 @@ test('Attempt work loads when opened, and Back restores the open attempt and the
   await expect(page.locator('.history-list pre')).toHaveCount(2)
   await expect(page.locator('body')).toHaveAttribute('data-work-at-toggle', '2')
   await lower.scrollIntoViewIfNeeded()
+  // Rows carry no action of their own: opening one shows its work and the way back into the rep.
+  await expect(page.getByRole('button', { name: 'Open rep' })).toHaveCount(1)
+  await lower.locator('summary').press('Enter')
+  await expect(page.locator('.history-list pre')).toHaveCount(4)
+  await lower.getByRole('button', { name: 'Open rep' }).scrollIntoViewIfNeeded()
+  await expect.poll(() => lower.evaluate(row => row.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length)).toBe(0)
   const before = (await lower.boundingBox())!.y
   await lower.getByRole('button', { name: 'Open rep' }).click()
   await expect(page).toHaveURL(/#\/practice\//)
   await page.goBack()
   await expect(opened.locator('details')).toHaveAttribute('open', '')
-  await expect(page.locator('.history-list pre')).toHaveCount(2)
+  await expect(page.locator('.history-list pre')).toHaveCount(4)
   await expect.poll(async () => Math.abs((await lower.boundingBox())!.y - before)).toBeLessThan(3)
+})
+
+test('attempts are grouped by day, and folded filters narrow the count beside the search', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 2, 10, 15))
+  await page.goto('/#/history')
+  await page.evaluate(() => {
+    const at = (day: number, hour: number) => new Date(2026, 2, day, hour).toISOString()
+    const record = { plan: '', code: 'c', explanation: '', hintCount: 0 }
+    localStorage.setItem(
+      'code-reps:profile:default:history:v1',
+      JSON.stringify([
+        { ...record, id: 'a', repId: 'most-frequent-number', completedAt: at(6, 9), difficulty: 'approach' },
+        { ...record, id: 'b', repId: 'sum-positive-numbers', completedAt: at(9, 23), hintCount: 1 },
+        { ...record, id: 'c', repId: 'count-even-numbers', completedAt: at(10, 1) },
+        { ...record, id: 'd', repId: 'most-frequent-number', completedAt: at(10, 9) },
+      ]),
+    )
+  })
+  await page.reload()
+  const days = page.locator('.history-day')
+  await expect(days.getByRole('heading', { level: 2 })).toHaveText(['Today', 'Yesterday', /6/])
+  await expect(days.first().locator('[data-attempt-id]')).toHaveCount(2)
+  await expect(days.nth(1)).toContainText('1 hint used')
+  const count = page.locator('.history-tools p')
+  await expect(count).toHaveText('4 attempts')
+  const toggle = page.getByRole('button', { name: /^Filters/ })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await toggle.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(toggle).toBeFocused()
+  await chooseOption(page.getByRole('combobox', { name: 'Difficulty' }), { label: 'Finding an approach' })
+  await expect(count).toHaveText('1 matching attempt')
+  await expect(days).toHaveCount(1)
+  await toggle.click()
+  await expect(toggle).toHaveText('Filters · 1 active')
 })

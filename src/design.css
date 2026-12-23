@@ -3677,21 +3677,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   scrollbar-color: var(--border-strong) var(--bg);
 }
 
-.profile-summary {
-  flex-wrap: wrap;
-}
-.profile-summary dt small {
-  display: block;
-  min-height: 1.4em;
-  margin-top: 8px;
-  font-size: var(--type-meta);
-  line-height: 1.4;
-}
-.profile-summary dd small {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--muted);
-}
 .profile-badges {
   margin: 32px 0 40px;
 }
@@ -4165,7 +4150,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
 
 /* No trailing divider after the last item of a bordered list. */
 .result-list li:last-child,
-.history-list > li:last-child,
 .utility-dialog .glossary-list > div:last-child {
   border-bottom: 0;
 }
@@ -4252,7 +4236,11 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
 .journey-groups .progress-heading h2 {
   font-size: var(--type-card);
 }
-/* Each journey's three rungs, connected, with the label under each marker. */
+/* Each journey's three rungs, connected, after the name of the rung it has reached. */
+.journey-stage {
+  color: var(--muted);
+  font-size: 14px;
+}
 .journey-markers {
   display: flex;
   flex-wrap: nowrap;
@@ -4263,10 +4251,7 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   display: inline-grid;
   align-items: center;
   justify-items: center;
-  gap: 2px;
-  width: 74px;
-  color: var(--muted);
-  font-size: var(--type-meta);
+  width: 44px;
 }
 .journey-markers > span + span::after {
   content: '';
@@ -4306,10 +4291,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   color: var(--feature-text);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--feature) 55%, transparent);
 }
-.journey-markers small {
-  color: var(--muted);
-  font-size: var(--type-meta);
-}
 .progress-main .progress-quiet-links {
   display: flex;
   flex-wrap: wrap;
@@ -4323,9 +4304,6 @@ details[open]:not(.site-menu):not(.workspace-options):not(.knowledge-browser):no
   .progress-next {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
-  }
-  .journey-markers > span {
-    width: 70px;
   }
 }
 
