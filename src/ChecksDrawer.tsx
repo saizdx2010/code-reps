@@ -171,7 +171,7 @@ export function ChecksDrawer({
           <span>Checks</span>
           <span>
             {stale && <StatusChip>Out of date</StatusChip>}
-            {open && results && !running ? null : summary} <Icon name="chevron" />
+            {open && !running && !runError && !stale ? null : summary} <Icon name="chevron" />
           </span>
         </button>
         <div ref={setToolSlot} className="checks-tools" />

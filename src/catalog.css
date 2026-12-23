@@ -129,7 +129,7 @@
   width: 168px;
 }
 .catalog-list {
-  margin: 12px 0 0;
+  margin-block: 12px 0;
 }
 .catalog-pane > .empty-state {
   margin-top: 24px;

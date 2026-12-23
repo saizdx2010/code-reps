@@ -9,7 +9,10 @@
 .trail-stage {
   position: relative;
 }
+/* The divider is as wide as the heading's hover tint. */
 .trail .path-stage {
+  margin-inline: -8px;
+  padding-inline: 8px;
   border-bottom: 1px solid var(--border);
 }
 .trail .trail-stage:last-child > .path-stage {
@@ -504,16 +507,15 @@
 }
 /* Every other way to practice, as one list of quiet rows. */
 .more-ways h2 {
-  margin: 0 0 4px 12px;
+  margin: 0 0 4px;
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
 }
 .more-ways .list-rows {
-  margin: 0;
+  margin-block: 0;
 }
 .more-ways > .text-button {
-  margin-left: 12px;
   min-height: 32px;
   padding: 4px 0;
 }

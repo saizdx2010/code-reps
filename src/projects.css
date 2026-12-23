@@ -37,7 +37,7 @@
 .project-milestones {
   grid-area: 1 / 2 / 3;
   align-self: start;
-  margin: -8px 0 0 -12px;
+  margin-block: -8px 0;
 }
 .project-milestones .list-row > button {
   min-height: 44px;

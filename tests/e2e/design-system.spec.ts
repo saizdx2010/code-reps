@@ -536,3 +536,35 @@ test('the work starts near the top of every page, and the title holds its place 
     expect(Math.max(...tops) - Math.min(...tops), `title positions at ${width}`).toBeLessThanOrEqual(1)
   }
 })
+
+test('list text lines up with its heading, and a status ends at the column edge until its arrow arrives', async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/#/assessment')
+    const title = page.locator('.list-group-title').first()
+    await expect(title).toBeVisible()
+    await expect
+      .poll(async () => Math.abs((await title.boundingBox())!.x - (await page.locator('main h1').boundingBox())!.x))
+      .toBeLessThan(1)
+    await page.goto('/#/practice')
+    const row = page.locator('.catalog-list .list-row').first()
+    const status = row.locator('.list-row-status')
+    const gap = async () => {
+      const header = (await page.locator('.catalog-pane-header').boundingBox())!
+      const box = (await status.boundingBox())!
+      return Math.abs(header.x + header.width - box.x - box.width)
+    }
+    await expect(status).toBeVisible()
+    await expect.poll(gap).toBeLessThan(1)
+    if (width > 640) {
+      await row.getByRole('button').focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      await expect.poll(gap).toBeGreaterThan(20)
+      const arrow = (await row.locator('button > .ui-icon').boundingBox())!
+      const box = (await status.boundingBox())!
+      expect(box.x + box.width).toBeLessThanOrEqual(arrow.x)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})

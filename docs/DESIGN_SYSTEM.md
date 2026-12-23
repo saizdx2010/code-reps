@@ -130,6 +130,7 @@ Each icon has one reaction: its moving parts play once when the link or button a
 - **Chevron:** every expand/collapse control. Collapsible groups and cards (topic groups, trail stages, journeys, project overviews, path picker, the Plan step brief) use a trailing chevron that points down and rotates 180° when open. Inline text disclosures (Quick vocabulary, Starting as) use the leading native marker. Buttons with `aria-expanded` rotate their chevron the same way; the checks drawer opens upward, so its chevron points up while closed.
 - **Plus/minus:** only for adding and subtracting values, such as number steppers. Never for disclosure.
 - **Hover tint:** a disclosure's rounded hover tint never touches or runs past a divider. It spans the divider's width with the chevron inset by at least 8px, and keeps 3px of air from the lines above and below (see the plain-disclosure and divided-list rules in `design.css`).
+- **One left edge:** list text lines up with the headings above it, and statuses end at the column's right edge. `ListGroup`, `.list-rows`, and trail stages hang past the column by their own padding, so dividers and hover tints stay the same width as each other. A list inside another disclosure or a card keeps its rows inside. A row's arrow takes no room until hover or focus; the status then slides aside for it.
 - **Check / close:** success and selection / dismissal and failed checks.
 - **Info, book, repeat, flag:** `InfoNote`, lesson nodes, recall nodes, and project nodes.
 
