@@ -99,6 +99,16 @@ function useFreshNodes(stages: TrailStage[]) {
   return fresh
 }
 
+/** A track as one mark per rep, grouped by stage: finished, the lead rep, and what is left. Its caller gives it a name. */
+export const TrackMarks = ({ stages }: { stages: { id: string; state: string }[][] }) =>
+  stages.map(stage => (
+    <span key={stage[0].id} style={{ flexGrow: stage.length }}>
+      {stage.map(rep => (
+        <i key={rep.id} data-state={rep.state} />
+      ))}
+    </span>
+  ))
+
 const isLead = (node: TrailNode, leadRepId?: string) =>
   node.kind === 'rep' && (leadRepId ? node.repId === leadRepId : node.state === 'next')
 

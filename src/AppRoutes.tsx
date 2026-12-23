@@ -269,6 +269,7 @@ export function AppRoutes(props: Props) {
         <Suspense fallback={<RouteLoading title="Choose a track" status="Opening tracks…" className="paths-main" />}>
           <PathsPage
             goalPathId={goalPathId}
+            leadRepId={leadRepId}
             setGoalPath={setGoalPath}
             goalError={fluency.error}
             pathId={pathId}

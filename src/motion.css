@@ -251,8 +251,7 @@ summary,
     box-shadow var(--motion-fast) var(--motion-ease),
     text-decoration-color var(--motion-fast) var(--motion-ease);
 }
-.starting-options button,
-.path-choices button {
+.starting-options button {
   transition:
     transform 260ms var(--motion-spring),
     border-color var(--motion-fast) var(--motion-ease),
@@ -274,14 +273,10 @@ summary {
   border-radius: var(--radius-control);
 }
 @media (hover: hover) and (pointer: fine) {
-  .starting-options button:hover:not(:disabled),
-  .path-choices button:hover:not(:disabled) {
+  .starting-options button:hover:not(:disabled) {
     transform: translateY(-2px);
     border-color: var(--accent);
     box-shadow: 0 5px 16px #293e3310;
-  }
-  .path-choices button:hover:not(:disabled) {
-    background: var(--surface);
   }
   .lead-card:hover,
   .hub-cards > .hub-panel:hover {
@@ -374,8 +369,7 @@ summary {
   .ui-icon {
     transform: none !important;
   }
-  .starting-options button:hover,
-  .path-choices button:hover {
+  .starting-options button:hover {
     transform: none !important;
   }
   .button-ripple,
@@ -757,8 +751,6 @@ form.hub-panel,
 .preview-viewport,
 .preview-stale,
 .plan-days > li,
-.paths-main > .quiet-line,
-.path-overview h2 + p,
 .path-goal p > span {
   animation: notice-rise 240ms var(--motion-ease) both;
 }
@@ -871,15 +863,13 @@ form.hub-panel,
   color: var(--accent);
 }
 
-/* Track and starting cards lift on hover and settle on press. */
-.starting-options button:active:not(:disabled),
-.path-choices button:active:not(:disabled) {
+/* Starting cards lift on hover and settle on press. */
+.starting-options button:active:not(:disabled) {
   transform: translateY(0) scale(0.99);
   transition-duration: 90ms;
 }
 
 /* Progress fills grow from the left when a page arrives. */
-.path-progress span,
 .topic-meter > span,
 .skill-ladder-bar {
   transform-origin: left center;
@@ -1109,17 +1099,14 @@ form.hub-panel,
   }
 }
 
-/* Progress statistics and track cards arrive in a short cascade. */
-.progress-summary > div,
-.track-map .path-choices > button {
+/* Progress statistics arrive in a short cascade. */
+.progress-summary > div {
   animation: rise-arrive 320ms var(--motion-ease) both;
 }
-.progress-summary > div:nth-child(2),
-.track-map .path-choices > button:nth-child(2) {
+.progress-summary > div:nth-child(2) {
   animation-delay: 35ms;
 }
-.progress-summary > div:nth-child(3),
-.track-map .path-choices > button:nth-child(3) {
+.progress-summary > div:nth-child(3) {
   animation-delay: 70ms;
 }
 .progress-summary > div:nth-child(n + 4) {
@@ -1168,8 +1155,7 @@ form.hub-panel,
   .trail-node:has(> button:hover) .trail-marker,
   .trail-node:has(> button:focus-visible) .trail-marker,
   .list-row > button:active,
-  .starting-options button:active,
-  .path-choices button:active {
+  .starting-options button:active {
     transform: none !important;
   }
   .brand:hover .brand-mark,

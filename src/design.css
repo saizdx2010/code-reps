@@ -506,17 +506,6 @@ main {
 .continue-panel :focus-visible {
   outline-color: var(--feature-text);
 }
-.continue-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  color: var(--feature-muted);
-  font-size: 13px;
-}
-.continue-status > span {
-  padding-left: 16px;
-  border-left: 1px solid var(--feature-border);
-}
 .starting-point-settings {
   margin-top: 20px;
 }
@@ -569,31 +558,6 @@ main {
 .filter-bar .text-button {
   min-height: var(--control-height);
 }
-.path-overview {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 28px;
-  margin-top: 20px;
-  padding: 22px 24px 26px;
-  overflow: hidden;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.path-overview h2 {
-  margin-bottom: 0;
-  font-size: var(--type-feature);
-}
-.path-overview p {
-  max-width: 60ch;
-  color: var(--muted);
-  margin: 0 0 12px;
-}
-.path-overview .primary-button {
-  flex: none;
-}
 .path-select {
   display: grid;
   gap: 8px;
@@ -605,48 +569,11 @@ main {
 .path-select .ui-select-control {
   min-width: 0;
 }
-.path-choices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 8px;
-}
-.path-choices button {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  min-width: 0;
-  padding: 16px 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  text-align: left;
-}
-.path-choices button[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
 /* Selected surfaces use the stronger text colour for secondary copy so it keeps 4.5:1 contrast. */
-.path-choices button[aria-pressed='true'] :is(span, small),
 .starting-options button[aria-pressed='true'] span,
 .starting-options button:hover span,
 .list-row > button[aria-current='step'] small {
   color: var(--feature-muted);
-}
-.path-choices strong {
-  font-size: 16px;
-  font-weight: 600;
-}
-.path-choices span,
-.path-choices small {
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.path-choices small {
-  margin-top: auto;
-  font-size: 13px;
 }
 .path-introduction {
   display: grid;
@@ -671,17 +598,6 @@ main {
 .path-introduction-example pre {
   margin: 0 0 14px;
   background: var(--surface);
-}
-.path-progress {
-  height: 4px;
-  border-radius: var(--radius-control);
-  overflow: hidden;
-  background: var(--border);
-}
-.path-progress span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
 }
 .path-stages {
   margin-top: 24px;
@@ -3293,9 +3209,6 @@ dialog.preview-inline {
   .reflection-section {
     padding: 24px;
   }
-  .path-choices {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .evidence-list li {
     grid-template-columns: 150px minmax(0, 1fr);
     gap: 8px 16px;
@@ -3386,13 +3299,6 @@ dialog.preview-inline {
     flex-basis: 100%;
     max-width: none;
   }
-  .path-overview {
-    align-items: start;
-    flex-direction: column;
-    gap: 14px;
-    padding: 22px;
-  }
-  .path-choices,
   .path-introduction {
     grid-template-columns: minmax(0, 1fr);
   }

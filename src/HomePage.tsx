@@ -7,7 +7,7 @@ import type { LearnerStart } from './learning'
 import { effortRange } from './rep-guidance'
 import { repLevelLabel } from './rep-levels.ts'
 import { PageHeader } from './Layout'
-import { Trail } from './Trail'
+import { TrackMarks, Trail } from './Trail'
 import type { TodayPlanProps } from './TodayPlan'
 import type { buildTrail } from './trail-map'
 import { repSummaryById, repTitle } from './rep-index.ts'
@@ -214,13 +214,11 @@ export function HomePage(props: Props) {
             aria-valuemin={0}
             aria-valuemax={trail.total}
           >
-            {stageReps.map(nodes => (
-              <span key={nodes[0].repId} style={{ flexGrow: nodes.length }}>
-                {nodes.map(node => (
-                  <i key={node.repId} data-state={node.repId === lead?.repId ? 'lead' : node.state} />
-                ))}
-              </span>
-            ))}
+            <TrackMarks
+              stages={stageReps.map(nodes =>
+                nodes.map(node => ({ id: node.repId, state: node.repId === lead?.repId ? 'lead' : node.state })),
+              )}
+            />
           </div>
         </div>
         <aside className="trail-aside" aria-label="Up next">

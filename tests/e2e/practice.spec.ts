@@ -275,10 +275,10 @@ test('lesson section navigation preserves predictions and opens self-review', as
 test('narrow path discovery selects a path without horizontal scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/paths')
-  // A phone gets one Choose track menu instead of the card grid.
-  await expect(page.locator('.track-map')).toBeHidden()
+  // A phone gets the same map; the chosen track's details scroll into view below it.
   await chooseTrack(page, 'backend')
   await expect(page.locator('#path-title')).toHaveText('Backend')
+  await expect(page.getByRole('button', { name: 'Start track' })).toBeInViewport()
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.reload()
   await expect(page.locator('#path-title')).toHaveText('Backend')

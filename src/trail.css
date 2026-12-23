@@ -671,59 +671,7 @@
   }
 }
 
-/* All tracks: Foundations first, then grouped tracks. */
-.track-map {
-  display: grid;
-  gap: 20px;
-  margin: 8px 0 28px;
-}
-.track-menu {
-  display: none;
-}
-@media (max-width: 900px) {
-  .track-map {
-    display: none;
-  }
-  .track-menu {
-    display: grid;
-  }
-}
-.track-map .home-label {
-  margin-bottom: 8px;
-}
-.track-group .path-choices,
-.track-foundations {
-  margin-top: 0;
-}
-.track-foundations {
-  display: block;
-}
-.track-foundations .track-root {
-  width: 100%;
-}
-.path-choices span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.path-overview .path-goal {
-  margin-top: 6px;
-}
-.path-overview-action {
-  display: grid;
-  justify-items: end;
-  gap: 12px;
-  flex: none;
-}
-.path-overview .continue-status {
-  color: var(--muted);
-}
-.paths-main .path-overview > .path-progress {
-  position: absolute;
-  inset: auto 0 0;
-  border-radius: 0;
-}
+/* A track's introduction on All tracks, folded until it is opened. */
 .path-intro-details {
   margin: 8px 0 12px;
   border: 1px solid var(--border);
@@ -742,22 +690,11 @@
   flex: none;
   margin-top: 3px !important;
 }
-.paths-main .path-overview + .info-note {
-  margin-top: 16px;
-}
 .path-intro-details .path-introduction {
   margin: 0;
   padding: 0 18px 18px;
   border: 0;
   background: transparent;
-}
-@media (max-width: 900px) {
-  .path-overview-action {
-    justify-items: start;
-  }
-  .path-overview .path-goal p {
-    margin-bottom: 0;
-  }
 }
 
 /* Skill map: each skill is a trail node; state shows in chip text, marker shape, and border style, never color alone. */
@@ -846,11 +783,4 @@
   border-color: var(--feature-border);
   background: var(--feature);
   color: var(--feature-text);
-}
-
-@media (min-width: 901px) {
-  /* The track cards already show this count. */
-  .path-overview-count {
-    display: none;
-  }
 }
