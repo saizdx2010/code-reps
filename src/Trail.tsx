@@ -23,6 +23,8 @@ type Props = {
   text?: Readonly<Record<string, StageText>>
   /** A stage's playable reward line (src/ToyRewards.tsx), which also loads after the trail. */
   reward?: (stage: TrailStage) => ReactNode
+  /** The one rep the page puts first. Only its node is lime; without it, the trail's next node is. */
+  leadRepId?: string
 }
 
 const stateLabels: Record<string, string> = {
@@ -97,11 +99,20 @@ function useFreshNodes(stages: TrailStage[]) {
   return fresh
 }
 
+const isLead = (node: TrailNode, leadRepId?: string) =>
+  node.kind === 'rep' && (leadRepId ? node.repId === leadRepId : node.state === 'next')
+
 const levelRange = (stage: TrailStage) =>
   stageLevelRange(stage.nodes.flatMap(node => (node.kind === 'rep' || node.kind === 'project' ? [node.repId] : [])))
 
+/** One quiet line: the stage's level, then what is left once it has started. */
+const stageFacts = (stage: Stage) =>
+  [levelRange(stage), !stage.covered && !stageDone(stage) && (stage.current || stage.done > 0) ? stageLeft(stage) : '']
+    .filter(Boolean)
+    .join(' · ')
+
 /** A path drawn as stages of connected nodes: lessons before the reps that use them, then recall and projects. */
-export function Trail({ stages, evidence, onOpenRep, onOpenLesson, onOpenTrack, text, reward }: Props) {
+export function Trail({ stages, evidence, onOpenRep, onOpenLesson, onOpenTrack, text, reward, leadRepId }: Props) {
   // One stage opens: the current one, or the first unfinished stage when nothing is current yet.
   const hasCurrent = stages.some(stage => stage.current)
   const fresh = useFreshNodes(stages)
@@ -132,11 +143,11 @@ export function Trail({ stages, evidence, onOpenRep, onOpenLesson, onOpenTrack, 
                     {stageSummary(stage, text?.[stage.title])}
                   </p>
                 )}
-                {levelRange(stage) && <StatusChip>{levelRange(stage)}</StatusChip>}
-                {!stage.covered && !stageDone(stage) && (stage.current || stage.done > 0) && stageLeft(stage) && (
-                  <p className="trail-left">{stageLeft(stage)}</p>
-                )}
+                {stageFacts(stage) && <p className="trail-left">{stageFacts(stage)}</p>}
               </div>
+              {leadRepId && stage.nodes.some(node => node.kind === 'rep' && node.repId === leadRepId && node.state === 'done') && (
+                <span className="trail-stage-review">Review ready</span>
+              )}
               <span className="trail-stage-count">
                 {stage.finishedAt
                   ? `${stage.total} ${plural(stage.total, 'rep')}`
@@ -155,7 +166,7 @@ export function Trail({ stages, evidence, onOpenRep, onOpenLesson, onOpenTrack, 
               {stage.nodes.map((node, at) => (
                 <li
                   key={node.id}
-                  className={`trail-node node-${node.kind} is-${node.state}${node.kind === 'rep' && fresh.has(node.repId) ? ' is-fresh' : ''}`}
+                  className={`trail-node node-${node.kind} is-${node.state}${node.kind === 'rep' && fresh.has(node.repId) ? ' is-fresh' : ''}${isLead(node, leadRepId) ? ' is-lead' : ''}`}
                   data-walk-up={walk(node, stage.nodes[at - 1], monthStart)}
                   data-walk-down={walk(stage.nodes[at + 1], node, monthStart)}
                 >
@@ -207,7 +218,11 @@ export function Trail({ stages, evidence, onOpenRep, onOpenLesson, onOpenTrack, 
                       )}
                       <span className="trail-node-state">
                         {node.role !== 'Application' && node.state !== 'later' && <span className="path-role">{node.role}</span>}
-                        {node.state === 'next' || node.state === 'draft' ? (
+                        {node.state === 'done' && isLead(node, leadRepId) ? (
+                          <StatusChip tone="progress">Review now</StatusChip>
+                        ) : node.state === 'next' && !isLead(node, leadRepId) ? (
+                          <small>Next new rep</small>
+                        ) : node.state === 'next' || node.state === 'draft' ? (
                           <StatusChip tone="progress">
                             {node.state === 'next' && node.inProgress ? 'Next · In progress' : stateLabels[node.state]}
                           </StatusChip>

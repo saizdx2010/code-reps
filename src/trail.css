@@ -51,6 +51,31 @@
 .trail .path-stage:not([open]) > .path-stage-heading :is(p, .status-chip) {
   display: none;
 }
+.trail .path-stage[open] > .path-stage-heading {
+  align-items: flex-start;
+}
+.trail .path-stage[open] > .path-stage-heading > div {
+  padding-top: 4px;
+}
+.trail .path-stage[open] > .path-stage-heading > .trail-stage-count {
+  padding-top: 7px;
+}
+.trail .path-stage[open] > .path-stage-heading::after {
+  margin-top: 7px;
+}
+/* A folded stage that holds the lead review says so; open, its node does. */
+.trail-stage-review {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--feature);
+  color: var(--feature-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.trail .path-stage[open] > .path-stage-heading > .trail-stage-review {
+  display: none;
+}
 .trail .path-stage-heading::after {
   content: '';
   width: 18px;
@@ -97,6 +122,9 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.trail .is-done > .path-stage:not([open]) > .path-stage-heading .trail-left {
+  display: none;
 }
 .trail-stage.is-done .trail-nodes::before {
   background: var(--action);
@@ -159,6 +187,10 @@
   color: var(--action-text);
 }
 .trail-node.is-next .trail-marker {
+  border-color: var(--accent);
+}
+/* Lime belongs to the one rep the page puts first. */
+.trail-node.is-lead .trail-marker {
   border-color: var(--feature-border);
   background: var(--feature);
   color: var(--feature-text);
@@ -202,7 +234,7 @@
   font-weight: 650;
 }
 .trail .path-stage-heading .trail-left {
-  color: var(--text);
+  color: var(--muted);
   font-size: 13px;
   font-weight: 550;
 }
@@ -250,7 +282,7 @@
 .trail-node > button:focus-visible {
   background: var(--surface);
 }
-.trail-node > button[aria-current='step'] {
+.trail-node.is-lead > button {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--feature-border);
 }
@@ -321,8 +353,43 @@
   grid-row: 1;
   min-width: 0;
 }
-.trail-head .path-progress {
-  margin: -8px 0 8px;
+.trail-head .page-header {
+  gap: 4px 24px;
+  margin-bottom: 14px;
+}
+.trail-head + .trail-aside + .trail-column .path-stages {
+  margin-top: 14px;
+}
+/* One mark per rep, grouped by stage: finished, this month's or not, the lead rep, and what is left. */
+.track-marks {
+  display: flex;
+  gap: 7px;
+  height: 18px;
+}
+.track-marks > span {
+  display: flex;
+  flex: 1 1 0;
+  gap: 2px;
+  min-width: 0;
+}
+.track-marks i {
+  flex: 1 1 0;
+  align-self: center;
+  min-width: 1px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0.55;
+}
+.track-marks [data-state='done'] {
+  background: var(--action);
+  opacity: 1;
+}
+.track-marks [data-state='lead'] {
+  height: 18px;
+  background: var(--feature);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: 1;
 }
 .trail-column {
   grid-column: 1;
@@ -341,18 +408,28 @@
   gap: 18px;
   min-width: 0;
 }
+/* The lead rep and the rest of today share one card, so there is one place that says what to do next. */
+.lead-card {
+  overflow: hidden;
+  border: 1px solid var(--feature-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 .trail-aside .continue-panel {
   flex-direction: column;
   align-items: stretch;
-  gap: 18px;
-  padding: 22px;
+  gap: 16px;
+  padding: 20px;
+  border: 0;
+  border-radius: 0;
 }
 .trail-aside .continue-panel p {
-  margin: 8px 0 12px;
+  margin: 6px 0 10px;
   font-size: 15px;
 }
 .trail-aside .continue-panel .primary-button {
-  align-self: flex-start;
+  align-self: stretch;
+  justify-content: center;
 }
 .trail-aside .continue-panel .continue-guide {
   align-self: flex-start;
@@ -360,18 +437,13 @@
   padding: 4px 0;
   color: var(--feature-text);
 }
-/* The next action: one reason line, then chips that answer "how hard, what kind, how long". */
+/* How hard, what kind, how long, as one quiet line. */
 .continue-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  color: var(--feature-muted);
+  font-size: 13px;
+  font-weight: 550;
 }
-.continue-chips .status-chip {
-  border-color: var(--feature-border);
-  background: color-mix(in srgb, var(--surface) 55%, transparent);
-  color: var(--feature-text);
-}
-.continue-start {
+.trail-aside .continue-panel .continue-start {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -407,50 +479,62 @@
   min-height: 0;
   padding: 0;
 }
-.trail-aside > .text-button {
-  margin-top: -8px;
+.trail-replay {
+  justify-self: start;
 }
-.trail-aside .list-group {
-  border-bottom: 0;
+/* Every other way to practice, as one list of quiet rows. */
+.more-ways h2 {
+  margin: 0 0 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
 }
-/* Today's plan: a quiet card with a count, a segmented meter, and inset rows, so hover tints never touch a line. */
-.today-plan {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+.more-ways .list-rows {
+  margin: 0;
 }
+.more-ways > .text-button {
+  margin-left: 12px;
+  min-height: 32px;
+  padding: 4px 0;
+}
+/* Today's plan continues the lead card: a mark per item, a count, and inset rows, so hover tints never touch a line. */
 .today-plan-head {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  gap: 10px 12px;
-  padding: 16px 16px 14px;
-  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px 4px;
 }
 .today-plan-head h2 {
   margin: 0;
   font-size: var(--type-card);
 }
 .today-plan-count {
+  margin-left: auto;
   color: var(--muted);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
 .today-meter {
-  grid-column: 1 / -1;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 3px;
 }
 .today-meter > span {
-  flex: 1;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--surface-2);
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0.55;
 }
 .today-meter > [data-done] {
   background: var(--action);
+  opacity: 1;
+}
+.today-meter > [data-lead]:not([data-done]) {
+  background: var(--feature);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  opacity: 1;
 }
 .today-plan .today-rows {
   margin: 0;
@@ -483,7 +567,7 @@
 }
 .today-more {
   margin: -4px 0 0;
-  padding: 0 16px 10px;
+  padding: 0 18px 8px;
 }
 .today-more .text-button {
   min-height: 32px;
@@ -496,9 +580,9 @@
   align-items: center;
   gap: 8px 12px;
   margin: 0;
-  padding: 4px 16px 14px;
+  padding: 0 18px 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 .today-done {
   display: flex;
@@ -529,21 +613,6 @@
 .today-done .text-button {
   min-height: 28px;
   padding: 2px 0;
-}
-/* The smallest day that still counts: one quiet line, like the warm-up offer. */
-.today-one {
-  display: grid;
-  gap: 2px;
-  margin: 0;
-  padding: 0 4px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.today-one .text-button {
-  justify-self: start;
-  min-height: 32px;
-  padding: 4px 0;
-  text-align: left;
 }
 /* A rep chosen for next time, with the learner's own note. */
 .planned-note {
@@ -577,13 +646,6 @@
 .rep-planned-note blockquote {
   background: var(--surface-2);
   color: var(--text);
-}
-.trail-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
 }
 .trail-aside .info-note,
 .trail-aside .starting-point-settings {
@@ -784,29 +846,6 @@
   border-color: var(--feature-border);
   background: var(--feature);
   color: var(--feature-text);
-}
-
-/* A quiet daily option beside the next action: one line offering a short warm-up of reps finished before. */
-.trail-aside .warmup-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 2px 4px;
-}
-.warmup-panel h2 {
-  margin: 0;
-  font-size: 15px;
-}
-.warmup-panel p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 13px;
-}
-.warmup-panel .text-button {
-  min-height: 32px;
-  padding: 4px 0;
 }
 
 @media (min-width: 901px) {

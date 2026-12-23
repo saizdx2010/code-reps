@@ -259,7 +259,7 @@ summary,
     background-color var(--motion-fast) var(--motion-ease),
     box-shadow 260ms var(--motion-ease);
 }
-.continue-panel,
+.lead-card,
 .hub-cards > .hub-panel {
   transition:
     border-color var(--motion-fast) var(--motion-ease),
@@ -283,7 +283,7 @@ summary {
   .path-choices button:hover:not(:disabled) {
     background: var(--surface);
   }
-  .continue-panel:hover,
+  .lead-card:hover,
   .hub-cards > .hub-panel:hover {
     border-color: var(--accent);
   }
@@ -649,7 +649,7 @@ summary {
     background-color var(--motion-fast) var(--motion-ease);
 }
 /* The next node announces itself once when the trail arrives, then stays still. */
-.trail-node.is-next .trail-marker {
+.trail-node.is-lead .trail-marker {
   animation: next-ring 1100ms var(--motion-ease) 420ms 2 both;
 }
 @keyframes next-ring {
@@ -885,6 +885,18 @@ form.hub-panel,
   transform-origin: left center;
   animation: fill-grow 720ms var(--motion-ease) 160ms both;
 }
+/* The trail's marks draw in from the first stage when it arrives. */
+.track-marks {
+  animation: marks-draw 620ms var(--motion-ease) 120ms both;
+}
+@keyframes marks-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 /* A rep finished since the trail last showed it: its check pops in and the walked line grows into it, once. */
 .trail-node.is-fresh .trail-marker {
   animation: mark-pop 360ms var(--motion-spring) 240ms both;
@@ -903,8 +915,8 @@ form.hub-panel,
   animation: mark-pop 320ms var(--motion-spring) 180ms both;
 }
 .today-meter > .is-fresh {
-  transform-origin: left center;
-  animation: fill-grow 560ms var(--motion-ease) 220ms both;
+  transform-origin: bottom center;
+  animation: line-grow 420ms var(--motion-ease) 220ms both;
 }
 .today-done.is-fresh {
   animation: notice-rise 240ms var(--motion-ease) 480ms both;

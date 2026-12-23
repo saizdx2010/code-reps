@@ -85,15 +85,14 @@ test("Trail's Today plan lists the new rep and due reviews, then says when today
   await expect(plan.getByRole('heading', { level: 2, name: 'Today' })).toBeVisible()
   await expect(plan.locator('.today-plan-count')).toHaveText('0 of 3 done')
   const rows = plan.locator('.list-row')
-  await expect(rows).toHaveCount(3)
+  // The review above leads the day; the rows hold only what comes after it.
+  await expect(page.locator('#continue-heading')).toHaveText('Count values above a limit')
+  await expect(rows).toHaveCount(2)
   await expect(rows.nth(0)).toContainText('New rep')
-  await expect(rows.nth(0).locator('.status-chip')).toHaveText('New')
-  await expect(rows.nth(1)).toContainText('Count values above a limit')
-  // The review the panel above recommends says so, rather than repeating its due state.
-  await expect(rows.nth(1).locator('.status-chip')).toHaveText('Up next')
-  await expect(rows.nth(2)).toContainText('Declare a value')
+  await expect(rows.nth(1)).toContainText('Declare a value')
+  await expect(rows.nth(1)).toContainText('Review due')
   await rows.nth(1).getByRole('button').click()
-  await expect(page).toHaveURL(/#\/practice\/count-above-threshold$/)
+  await expect(page).toHaveURL(/#\/practice\/declare-variables$/)
 
   // Finishing all three today, recorded as attempts completed today, completes the plan. Nothing is locked.
   await seed(page, [
@@ -103,13 +102,31 @@ test("Trail's Today plan lists the new rep and due reviews, then says when today
     record('create-objects', 0, 0, 'new-today'),
   ])
   await expect(plan.locator('.today-plan-count')).toHaveText('3 of 3 done')
-  await expect(plan.locator('.status-chip')).toHaveText(['Done', 'Done', 'Done'])
+  await expect(rows).toHaveText([/Done$/, /Done$/, /Done$/])
   await expect(plan.locator('.today-done')).toContainText("Today's practice is done.")
   await expect(page.locator('#continue-heading')).toBeVisible()
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
+})
+
+test('a due review of a finished rep leads the trail, and the next new rep steps back', async ({ page }) => {
+  // The language basics are finished, one of them with hints five days ago, so its review leads from a folded stage.
+  await seed(page, [
+    record('declare-variables', 5, 2),
+    ...['basic-types', 'create-objects', 'make-arrays', 'write-functions'].map(id => record(id, 1)),
+  ])
+  await expect(page.locator('#continue-heading')).toHaveText('Declare a value')
+  const stage = page.locator('.trail-stage').first()
+  await expect(stage.getByText('Review ready')).toBeVisible()
+  await expect(page.locator('.trail-node.is-next')).toContainText('Next new rep')
+  await expect(page.locator('.trail-node.is-next')).not.toHaveClass(/is-lead/)
+  await stage.locator('summary').click()
+  await expect(stage.getByText('Review ready')).toBeHidden()
+  await expect(page.locator('.trail-node.is-lead')).toHaveCount(1)
+  await expect(page.locator('.trail-node.is-lead')).toContainText('Review now')
+  await expect(page.locator('.track-marks [data-state="lead"]')).toHaveCount(1)
 })
 
 test('with nothing due and nothing done, Trail shows no plan that would only repeat the next-practice panel', async ({ page }) => {

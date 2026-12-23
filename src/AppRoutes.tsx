@@ -134,6 +134,9 @@ export function AppRoutes(props: Props) {
   const goalPathId = fluency.state.goal.pathId
   const journeyStates = practicePlan.progress
   const answers = fluency.state.answers
+  const planned = plannedNext(fluency.state.nextUp, history, id => reps.some(rep => rep.id === id))
+  // The rep the learner chose for next time leads; otherwise the recommendation does. The trail marks the same one.
+  const leadRepId = planned?.repId ?? practicePlan.next?.repId
   const [goalTrail, browsedTrail] = useMemo(() => {
     const ready = (id: string) => !journeyStates.some(state => state.journey.recall === id && !state.recallDue && !state.retained)
     const checkedSkills = new Set(
@@ -156,12 +159,12 @@ export function AppRoutes(props: Props) {
       recallReady: ready,
       lessonChecked: (skillId: string) => checkedSkills.has(skillId),
       skipStages: learnerStart === 'returning' ? returningSkipStages(id) : 0,
-      focusRepId: practicePlan.next?.repId,
+      focusRepId: leadRepId,
       completedAt: (repId: string) => firstDone.get(repId),
       recallAt: (repId: string) => recallOpens.get(repId),
     })
     return [buildTrail(goalPathId, input(goalPathId)), buildTrail(pathId, input(pathId))]
-  }, [goalPathId, pathId, completedPathIds, journeyStates, drafts, answers, learnerStart, practicePlan.next?.repId, history])
+  }, [goalPathId, pathId, completedPathIds, journeyStates, drafts, answers, learnerStart, leadRepId, history])
   const trailEvidence = (id: string) => repCurriculumEvidence(id, journeyStates)
   const openPath = (id: PathId) => {
     setPathId(id)
@@ -170,7 +173,6 @@ export function AppRoutes(props: Props) {
   const setGoalPath = (id: PathId) => fluency.update({ ...fluency.state, goal: { ...fluency.state.goal, pathId: id } })
   const target = weeklyTarget(fluency.state.goal)
   const setWeeklyTarget = (weekly: number) => fluency.update({ ...fluency.state, goal: { ...fluency.state.goal, weekly } })
-  const planned = plannedNext(fluency.state.nextUp, history, id => reps.some(rep => rep.id === id))
   const planNext = (repId: string, note: string) =>
     fluency.update({ ...fluency.state, nextUp: { repId, note, setAt: new Date().toISOString() } })
   const clearPlan = () => fluency.update({ ...fluency.state, nextUp: undefined })

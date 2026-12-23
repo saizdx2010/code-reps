@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('Home offers a warm-up of earlier Beginner reps that starts the first one fresh', async ({ page }) => {
   await page.goto('/#/home')
-  await expect(page.getByRole('heading', { name: 'Quick warm-up' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Quick warm-up/ })).toHaveCount(0)
   // Only this test's fresh browser context receives sample completion history.
   await page.evaluate(() => {
     const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString()
@@ -15,10 +15,9 @@ test('Home offers a warm-up of earlier Beginner reps that starts the first one f
     localStorage.setItem('code-reps:profile:default:history:v1', JSON.stringify(history))
   })
   await page.reload()
-  const panel = page.getByRole('region', { name: 'Quick warm-up' })
+  const panel = page.getByRole('button', { name: /^Quick warm-up/ })
   await expect(panel).toContainText('3 short reps you finished before')
-  await expect(panel.locator('p')).toHaveAttribute('title', /Read an array.*Sum positive numbers.*Count words/)
-  await panel.getByRole('button', { name: 'Start warm-up', exact: true }).click()
+  await panel.click()
   await expect(page).toHaveURL(/#\/practice\/make-arrays$/)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   expect(await page.evaluate(() => sessionStorage.getItem('code-reps:ui:default:warmup'))).toBe(

@@ -237,15 +237,9 @@ test('the first four weeks run on Trail from the first completed rep, with a ful
   const card = page.locator('.starter-card')
   await expect(card.getByRole('heading', { level: 2 })).toHaveText('Your first 4 weeks')
   await expect(card.locator('.today-plan-count')).toHaveText('Week 2 of 4')
-  // Trail shows only this week's next target; the full list is on the page.
-  const rows = card.getByRole('list', { name: 'Week 2: next target' }).locator('.list-row')
-  await expect(rows).toHaveCount(1)
-  await expect(rows.nth(0)).toContainText('Return from a function')
-  await expect(rows.nth(0)).toContainText('Next this week · 1 of 4 done')
-  await rows.nth(0).getByRole('button').click()
-  await expect(page).toHaveURL(/#\/practice\/write-functions$/)
-
-  await page.goto('/#/home')
+  // Trail only counts this week's targets, so the lead rep stays the one next action; the list is on the page.
+  await expect(card).toContainText('1 of 4 done this week')
+  await expect(card.getByRole('button')).toHaveCount(1)
   await card.getByRole('button', { name: 'See all four weeks' }).click()
   await expect(page).toHaveURL(/#\/first-weeks$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your first 4 weeks')
@@ -299,7 +293,7 @@ test('after week four the program shows its finish, saves the reflection as a No
 test('a learner whose first rep was more than five weeks ago does not see the program on Trail', async ({ page }) => {
   await seed(page, [record('declare-variables', 40), record('basic-types', 2)])
   await expect(page.locator('#continue-heading')).toBeVisible()
-  await expect(page.locator('.today-plan, .warmup-panel').first()).toBeVisible()
+  await expect(page.locator('.today-plan, .more-ways').first()).toBeVisible()
   await expect(page.locator('.starter-card')).toHaveCount(0)
   // Its page under Progress stays, finished.
   await page.goto('/#/progress')

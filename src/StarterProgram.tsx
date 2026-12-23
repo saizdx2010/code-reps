@@ -23,7 +23,7 @@ type Common = {
   openLesson: (skillId: string) => void
 }
 
-function useProgram({ history, now, stages }: Common, state: FluencyState) {
+function useProgram({ history, now, stages }: Pick<Common, 'history' | 'now' | 'stages'>, state: FluencyState) {
   return useMemo(
     () => starterProgram({ history, goal: state.goal, stages, notes: state.notes, now }),
     [history, now, stages, state.goal, state.notes],
@@ -65,20 +65,20 @@ function WeekMeter({ program }: { program: StarterProgram }) {
 }
 
 /**
- * The first four weeks on Trail, while they run: the week, its meter, and this week's next target (the full list is on
- * the page, so Trail's aside stays short beside Today). After week four it shows
- * the finish state until the reflection is saved, or for one more week, then leaves Trail; the page under Progress stays.
+ * The first four weeks on Trail, while they run: the week, its marks, and how many of this week's targets are
+ * done. After week four it shows the finish state until the reflection is saved, or for one more week, then leaves Trail; the page under Progress stays.
  */
-export default function StarterProgramCard(props: Common & { state: FluencyState }) {
+export default function StarterProgramCard(props: Omit<Common, 'openRep' | 'openLesson'> & { state: FluencyState }) {
   const program = useProgram(props, props.state)
   if (!program.onTrail) return null
   const week = program.weeks[program.week - 1]
+  const counts = !program.finished && week.done < week.items.length
   return (
-    <section className="starter-card" aria-labelledby="starter-heading">
+    <section className={`starter-card${counts ? ' is-compact' : ''}`} aria-labelledby="starter-heading">
       <div className="today-plan-head">
         <h2 id="starter-heading">Your first 4 weeks</h2>
-        <span className="today-plan-count">{program.finished ? 'Finished' : `Week ${program.week} of ${programWeeks}`}</span>
         <WeekMeter program={program} />
+        <span className="today-plan-count">{program.finished ? 'Finished' : `Week ${program.week} of ${programWeeks}`}</span>
       </div>
       {program.finished ? (
         <p className="today-done">
@@ -89,7 +89,7 @@ export default function StarterProgramCard(props: Common & { state: FluencyState
           </span>
         </p>
       ) : week.items.length ? (
-        // Trail holds only the next target: Today's rows sit just above, so the week's full list is on its page.
+        // The lead rep above is the one next action, so the card only counts; the week's list is on its page.
         week.done === week.items.length ? (
           <p className="today-done">
             <Icon name="check" />
@@ -98,14 +98,9 @@ export default function StarterProgramCard(props: Common & { state: FluencyState
             </span>
           </p>
         ) : (
-          <ul className="list-rows today-rows" aria-label={`Week ${week.number}: next target`}>
-            <ItemRow
-              item={week.items.find(item => !item.done)!}
-              meta={`Next this week · ${week.done} of ${week.items.length} done`}
-              openRep={props.openRep}
-              openLesson={props.openLesson}
-            />
-          </ul>
+          <p className="starter-quiet">
+            {week.done} of {week.items.length} done this week
+          </p>
         )
       ) : (
         <p className="starter-quiet">No new reps this week. Reviews and recall keep what you learned.</p>

@@ -134,3 +134,32 @@ test("today's plan is complete when everything is done, resets at midnight, and 
   assert.equal(tomorrow.shown, false)
   assert.equal(todayPlan([], { next: null, recommended: null, due: [] }, now).items.length, 0)
 })
+
+test('a rep to try again without hints is a review, and one finished today is not offered again', () => {
+  const now = new Date(t0 + 10 * day)
+  const retry = { repId: 'count-even-numbers', reason: '', mode: 'retry' }
+  const plan = { next: retry, recommended: retry, due: [] }
+  const before = [rec('count-even-numbers', 5, 1)]
+  assert.deepEqual(
+    todayPlan(before, plan, now).items.map(item => [item.repId, item.kind, item.done]),
+    [['count-even-numbers', 'review', false]],
+  )
+  const after = todayPlan([...before, rec('count-even-numbers', 10, 1)], plan, now)
+  assert.deepEqual(
+    after.items.map(item => [item.repId, item.kind, item.done]),
+    [['count-even-numbers', 'review', true]],
+  )
+  assert.equal(after.complete, true)
+})
+
+test("the learner's own choice takes today's main place", () => {
+  const now = new Date(t0 + 10 * day)
+  const start = repId => ({ repId, reason: '', mode: 'start' })
+  const plan = { next: start('create-objects'), recommended: start('create-objects'), due: [] }
+  const chosen = todayPlan([], plan, now, start('most-frequent-number'))
+  assert.deepEqual(
+    chosen.items.map(item => item.repId),
+    ['most-frequent-number'],
+  )
+  assert.equal(chosen.shown, false)
+})
