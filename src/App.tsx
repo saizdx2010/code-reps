@@ -751,7 +751,6 @@ function App({ profileName = 'My learning', onManageProfiles }: { profileName?: 
     >
       <WorkspaceHeader
         rep={rep}
-        status={currentStatus}
         saveState={saveState}
         focusMode={focusMode}
         vimKeys={vimKeys}
@@ -822,6 +821,9 @@ function App({ profileName = 'My learning', onManageProfiles }: { profileName?: 
               hidden={activeStep !== 'understand' && activeStep !== 'solve'}
               understanding={activeStep === 'understand'}
               repId={repId}
+              category={rep.category}
+              status={currentStatus}
+              onGlossary={() => setGlossaryOpen(true)}
               full={full}
               lesson={currentLesson}
               notes={notes}
@@ -987,6 +989,7 @@ function App({ profileName = 'My learning', onManageProfiles }: { profileName?: 
                 ref={toolbarRef}
                 run={checks}
                 canRun={!!full}
+                resultsOpen={checksOpen}
                 onRun={runChecks}
                 onStop={checks.cancel}
                 onResults={() => revealSection('checks-section')}

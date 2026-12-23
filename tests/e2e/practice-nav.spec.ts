@@ -43,15 +43,19 @@ test('the switcher lists the Library topic, opens on the current rep, and closes
   await expect(page.getByRole('button', { name: 'Back to Library', exact: true })).toBeVisible()
 })
 
-test('a phone keeps the back link, the stepper, Glossary, and Tools on one row', async ({ page }) => {
+test('a phone keeps the back link, the stepper, save state, and Tools on one row', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/home')
   await page.locator('.trail-node-title', { hasText: /^Use basic types$/ }).click()
   const back = page.getByRole('button', { name: 'Back to Your trail', exact: true })
   await expect(page.locator('.rep-stepper')).toBeVisible()
-  const top = async (selector: string) => Math.round((await page.locator(selector).first().boundingBox())!.y)
-  const row = await top('.breadcrumb-link')
-  for (const selector of ['.rep-stepper', '.workspace-options > summary']) expect(Math.abs((await top(selector)) - row)).toBeLessThan(8)
+  const middle = async (selector: string) => {
+    const box = (await page.locator(selector).first().boundingBox())!
+    return box.y + box.height / 2
+  }
+  const row = await middle('.breadcrumb-link')
+  for (const selector of ['.rep-stepper', '.workspace-options > summary', '.workspace-save-status'])
+    expect(Math.abs((await middle(selector)) - row)).toBeLessThan(4)
   await page.locator('.rep-switcher > summary').click()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.keyboard.press('Escape')
@@ -101,3 +105,13 @@ for (const width of [1440, 390]) {
     await expect(tools).not.toHaveAttribute('open', '')
   })
 }
+
+test('the glossary opened from Tools returns focus to Tools', async ({ page }) => {
+  await page.goto('/#/practice/count-above-threshold')
+  const tools = page.locator('.workspace-options')
+  await tools.locator('> summary').click()
+  await tools.getByRole('button', { name: 'Glossary', exact: true }).click()
+  await expect(tools).not.toHaveAttribute('open', '')
+  await page.getByRole('dialog', { name: 'Quick glossary' }).getByRole('button', { name: 'Close Quick glossary' }).click()
+  await expect(tools.locator('> summary')).toBeFocused()
+})

@@ -17,6 +17,32 @@ test('a failed check says how the values differ, and rows land failed first in o
   expect(places).toEqual(['0', '1', '2', '3', '4', '5'])
 })
 
+test('a failed run shows both values without scrolling, and Next failed check walks the failures', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(route)
+  await replaceCode(page, 'function mostFrequent(numbers: number[]): number | null {\n  return numbers[0]\n}')
+  await page.keyboard.press('ControlOrMeta+Enter')
+  const checks = page.locator('#checks-section')
+  await expectChecksFinished(checks.getByText('4 of 6 checks passed', { exact: true }))
+  await expect(checks.locator('.check-marks i')).toHaveCount(6)
+  await expect(checks.locator('.check-marks .is-failed')).toHaveCount(2)
+  const open = checks.locator('.result-list details[open]')
+  const values = open.locator('.value-comparison')
+  await expect(values).toBeInViewport({ ratio: 1 })
+  const [box, drawer] = [await values.boundingBox(), await page.locator('#check-details').boundingBox()]
+  expect(box!.y + box!.height).toBeLessThanOrEqual(drawer!.y + drawer!.height)
+  const next = checks.getByRole('button', { name: 'Next failed check' })
+  const first = await open.locator('summary').textContent()
+  await next.press('Enter')
+  await expect(open).toHaveCount(1)
+  await expect(open.locator('summary')).not.toHaveText(first!)
+  await expect(values).toBeInViewport({ ratio: 1 })
+  await expect(next).toBeFocused()
+  await expect(next).toBeInViewport({ ratio: 1 })
+  await next.press('Enter')
+  await expect(open.locator('summary')).toHaveText(first!)
+})
+
 test('the first all-green run of a never-completed rep says so once', async ({ page }) => {
   await page.goto(route)
   await replaceCode(page, solution)

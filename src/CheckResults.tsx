@@ -8,6 +8,7 @@ import type { Call, CallVerdict } from './check-calls.ts'
 import { Icon } from './Icon'
 import { StatusChip } from './Layout'
 import type { TestResult } from './runner.types'
+import './check-results.css'
 
 // The result rows of the checks drawer, loaded with the first run (src/ChecksDrawer.tsx prefetches it when a run starts).
 
@@ -136,13 +137,13 @@ export function CheckFeedback({
   )
   return (
     <>
+      {verdict && <p className="call-verdict">{verdictSentence(verdict, results)}</p>}
+      {!!failed.length && <ul className={`result-list${stale ? ' is-stale' : ''}`}>{failed.map((result, index) => row(result, index))}</ul>}
       {progress && (
         <p className="check-progress">
           Since the previous run · {progress.fixed} now passing · {progress.remaining} still failing · {progress.broken} newly failing
         </p>
       )}
-      {verdict && <p className="call-verdict">{verdictSentence(verdict, results)}</p>}
-      {!!failed.length && <ul className={`result-list${stale ? ' is-stale' : ''}`}>{failed.map((result, index) => row(result, index))}</ul>}
       {!!passed.length && (
         <ul
           className={`result-list passed-checks${stale ? ' is-stale' : ''}`}

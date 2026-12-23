@@ -70,7 +70,7 @@ test('custom runs can be stopped on a narrow screen without losing input', async
   await replaceCode(page, 'function mostFrequent(numbers: number[]) { while (true) {} }')
   await page.locator('.checks-toggle').click()
   const panel = page.locator('.custom-cases')
-  await panel.getByRole('button', { name: 'Custom cases' }).click()
+  await page.locator('.checks-tools').getByRole('button', { name: 'Custom cases' }).click()
   await panel.getByLabel('Arguments').fill('[[]]')
   await panel.getByLabel('Expected result').fill('null')
   await panel.getByRole('button', { name: 'Run custom cases' }).click()

@@ -8,11 +8,14 @@ import { Button, Toggle } from './Button'
 import { formatDate } from './ui-copy'
 import { GuidanceLoading, SqlTablesLoading } from './LoadingStates'
 import { repCurriculumRole } from './curriculum'
+import { effortRange } from './rep-guidance'
+import { repLevelLabel } from './rep-levels.ts'
+import { statusTone } from './ui-status'
 import { preloadEditor } from './editor-loader'
 import { Icon } from './Icon'
 import { InlineCode } from './InlineCode'
 import { Textarea } from './Input'
-import { InfoNote } from './Layout'
+import { InfoNote, StatusChip } from './Layout'
 import { lazyRoute } from './lazy-route'
 import { mistakeTags } from './mistakes'
 import { decodeFiles } from './project-files.ts'
@@ -177,6 +180,9 @@ function BriefRules({ rules }: { rules: string[] }) {
 export function BriefSection({
   hidden,
   repId,
+  category,
+  status,
+  onGlossary,
   full,
   lesson,
   notes,
@@ -200,6 +206,9 @@ export function BriefSection({
   /** The learner's note to themselves when they chose this rep for next time. */
   plannedNote?: { note: string; setAt: string }
   repId: string
+  category: string
+  status: string
+  onGlossary: () => void
   full?: Rep
   lesson?: RepLesson
   notes: ReturnType<typeof repNotes>
@@ -216,6 +225,15 @@ export function BriefSection({
 }) {
   // On Independent and Recall reps the first hint changes what the attempt shows, so it asks once, inline.
   const role = repCurriculumRole(repId)
+  // The trail's role travels with the rep, so a recall or independent rep never looks like a first try.
+  const facts = [
+    repLevelLabel(repId),
+    role !== 'Application' && role,
+    effortRange(repId)
+      .replace(/, plus time to build$/, '')
+      .replace(' minutes', ' min'),
+    category,
+  ].filter(Boolean)
   const asksFirst = hintCount === 0 && (role === 'Independent' || role === 'Recall')
   const [confirmingRep, setConfirmingRep] = useState<string | null>(null)
   const confirming = confirmingRep === repId && asksFirst
@@ -239,6 +257,13 @@ export function BriefSection({
     <section id="brief-section" hidden={hidden} tabIndex={-1} className="panel task-panel">
       <div className="panel-heading">
         <h2>The brief</h2>
+        <Button variant="text" aria-haspopup="dialog" onClick={onGlossary}>
+          Glossary
+        </Button>
+        <p className="brief-meta">
+          <StatusChip tone={statusTone(status)}>{status}</StatusChip>
+          <span>{facts.join(' · ')}</span>
+        </p>
       </div>
       {plannedNote?.note && (
         <figure className="planned-note rep-planned-note">

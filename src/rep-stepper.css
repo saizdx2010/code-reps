@@ -134,7 +134,7 @@
   }
 }
 @media (max-width: 600px) {
-  /* Back, the stepper, Glossary, and Tools share the first row: the steps narrow and a long back label truncates. */
+  /* Back, the stepper, the save state, and Tools share the first row: the steps narrow and a long back label truncates. */
   .rep-stepper {
     order: 1;
     gap: 0;
@@ -154,7 +154,6 @@
   .workspace-header:has(.rep-stepper) .breadcrumb-link {
     padding-right: 4px;
   }
-  .workspace-header:has(.rep-stepper) .reset-button,
   .workspace-header:has(.rep-stepper) .workspace-options > summary {
     padding-inline: 10px;
   }

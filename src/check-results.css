@@ -1,0 +1,110 @@
+/* The verdict stays in view while the results scroll, so Next failed check is always one click away. */
+.result-summary:is(.passed, .failed) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-items: center;
+  padding: 4px 0 8px;
+}
+.result-summary.failed > span:first-child {
+  display: none;
+}
+.result-summary .checks-next {
+  margin-top: 0;
+}
+.result-summary .first-green {
+  margin-top: 4px;
+}
+/* One mark per check. A failed mark is taller as well as red, so colour is never the only signal. */
+.check-marks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.check-marks i {
+  width: 6px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--success);
+  transform-origin: bottom;
+  animation: mark-land 260ms var(--motion-ease) both;
+  animation-delay: calc(min(var(--row, 0), 12) * 25ms);
+}
+.check-marks .is-failed {
+  height: 26px;
+  background: var(--error);
+}
+@keyframes mark-land {
+  from {
+    transform: scaleY(0);
+  }
+}
+#check-details .result-list > li,
+#check-details .debug-help {
+  scroll-margin-top: 56px;
+}
+.result-list > li > :is(.pass-icon, .fail-icon) {
+  margin-top: 1px;
+}
+/* One case opens as another closes, so they swap at once: a closing height would shift the row being scrolled to. */
+.result-list details::details-content {
+  transition: none;
+}
+/* An open failure reads top down: what went wrong, both values, then the call. */
+.result-list details > :is(.value-difference, .value-error) {
+  margin: 6px 0 10px;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.value-comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px;
+}
+.value-comparison > div {
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+.result-list .value-comparison .field-label {
+  margin: 0;
+}
+.result-list .value-comparison pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  line-height: 1.6;
+}
+/* Expected takes the success colour and the received value the error colour; the labels say which is which. */
+.value-comparison > div .diff-line {
+  color: var(--success);
+}
+.value-comparison > div + div .diff-line {
+  color: var(--error);
+}
+.result-list .check-input {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+.result-list .check-input .field-label {
+  flex: none;
+  min-width: 56px;
+  margin: 0;
+}
+.result-list .check-input pre {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-size: 13px;
+}
+.check-progress {
+  margin-top: 12px;
+}

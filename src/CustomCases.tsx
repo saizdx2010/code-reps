@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { Input } from './Input'
@@ -16,19 +17,26 @@ import './custom-cases.css'
 
 type Props = { rep: Rep; code: string }
 
-export default function CustomCases(props: Props & { checks: TestResult[] | null }) {
+/** The two practice tools: their buttons sit in the drawer's top row (`slot`), and the chosen one opens above the results. */
+export default function CustomCases({ slot, ...props }: Props & { checks: TestResult[] | null; slot: HTMLElement | null }) {
   const [open, setOpen] = useState<'cases' | 'trace' | null>(null)
   if (!supportsCases(props.rep)) return null
   return (
     <div className="custom-cases">
-      <Button variant="text" aria-expanded={open === 'cases'} onClick={() => setOpen(open === 'cases' ? null : 'cases')}>
-        Custom cases <Icon name="chevron" />
-      </Button>
-      {!decodeFiles(props.rep.starter) && (
-        <Button variant="text" aria-expanded={open === 'trace'} onClick={() => setOpen(open === 'trace' ? null : 'trace')}>
-          Trace your code <Icon name="chevron" />
-        </Button>
-      )}
+      {slot &&
+        createPortal(
+          <>
+            <Button variant="text" aria-expanded={open === 'cases'} onClick={() => setOpen(open === 'cases' ? null : 'cases')}>
+              Custom cases <Icon name="chevron" />
+            </Button>
+            {!decodeFiles(props.rep.starter) && (
+              <Button variant="text" aria-expanded={open === 'trace'} onClick={() => setOpen(open === 'trace' ? null : 'trace')}>
+                Trace your code <Icon name="chevron" />
+              </Button>
+            )}
+          </>,
+          slot,
+        )}
       {open === 'cases' && <CaseEditor {...props} />}
       {open === 'trace' && <TraceCode {...props} />}
     </div>

@@ -44,23 +44,14 @@ function ValueDifference({ value, other }: { value: string; other: string }) {
   )
 }
 
-/** The input, expected and actual values, and message for one failed check. */
+/** What went wrong, the expected and actual values, and the input for one failed check. */
 type FailureProps = { result: TestResult; stale: boolean; rep?: Rep; results: TestResult[] }
 
 export function FailedCheck({ result, stale, rep, results }: FailureProps) {
   return (
     <>
       <summary>{result.name}</summary>
-      {result.input?.startsWith('Starting data: ') ? (
-        <p className="sql-starting">{result.input}</p>
-      ) : (
-        result.input && (
-          <div>
-            <span className="field-label">Input</span>
-            <pre>{result.input}</pre>
-          </div>
-        )
-      )}
+      {result.input?.startsWith('Starting data: ') && <p className="sql-starting">{result.input}</p>}
       {!!result.tables?.length && (
         <Suspense fallback={<p className="utility-note">Loading the row comparison…</p>}>
           {result.tables.map(table => (
@@ -73,9 +64,19 @@ export function FailedCheck({ result, stale, rep, results }: FailureProps) {
           <SqlPlan lines={result.plan} />
         </Suspense>
       )}
-      {/* Code that threw returned nothing to compare: show what was expected, then the error itself. */}
+      {/* What went wrong comes first, in one sentence; then the values, then the call that produced them. */}
+      {/* SQLite checks compare rows in their own tables, so only plain values get a sentence. */}
+      {result.expected !== undefined && result.actual !== undefined && !result.tables?.length && (
+        <DifferenceNote expected={result.expected} actual={result.actual} />
+      )}
+      {result.message &&
+        (!result.tables?.length || result.plan) &&
+        !(result.expected !== undefined && result.message.startsWith('Expected ')) && (
+          <p className={result.actual === undefined && !result.tables?.length ? 'value-error' : undefined}>{result.message}</p>
+        )}
+      {/* Code that threw returned nothing to compare, so only the expected value follows the error. */}
       {result.expected !== undefined && result.actual === undefined && (
-        <div>
+        <div className="check-input">
           <span className="field-label">Expected</span>
           <pre>{result.expected}</pre>
         </div>
@@ -92,13 +93,12 @@ export function FailedCheck({ result, stale, rep, results }: FailureProps) {
           </div>
         </div>
       )}
-      {/* SQLite checks compare rows in their own tables, so only plain values get a sentence. */}
-      {result.expected !== undefined && result.actual !== undefined && !result.tables?.length && (
-        <DifferenceNote expected={result.expected} actual={result.actual} />
+      {result.input && !result.input.startsWith('Starting data: ') && (
+        <div className="check-input">
+          <span className="field-label">Input</span>
+          <pre>{result.input}</pre>
+        </div>
       )}
-      {result.message &&
-        (!result.tables?.length || result.plan) &&
-        !(result.expected !== undefined && result.message.startsWith('Expected ')) && <p>{result.message}</p>}
       {!stale && <DebugHelp result={result} rep={rep} results={results} />}
     </>
   )
@@ -107,12 +107,7 @@ export function FailedCheck({ result, stale, rep, results }: FailureProps) {
 /** The difference in one sentence, beside the marked lines: words, never colour alone. */
 function DifferenceNote({ expected, actual }: { expected: string; actual: string }) {
   const difference = describeDifference(expected, actual)
-  return difference ? (
-    <p className="value-difference">
-      <Icon name="info" />
-      <span>{difference}</span>
-    </p>
-  ) : null
+  return difference ? <p className="value-difference">{difference}</p> : null
 }
 
 function DebugHelp({ result, rep, results }: Omit<FailureProps, 'stale'>) {

@@ -1000,13 +1000,6 @@ footer {
   font-size: 14px;
   font-weight: 550;
 }
-.workspace-category {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 13px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .workspace-actions {
   order: 2;
   display: flex;
@@ -1014,7 +1007,6 @@ footer {
   gap: 8px;
   flex: none;
 }
-.workspace-header .reset-button,
 .workspace-options > summary {
   min-height: 36px;
   padding: 6px 12px;
@@ -1315,6 +1307,24 @@ footer {
 .panel-heading h2 {
   font-size: var(--type-feature);
   margin: 0;
+}
+/* The brief's heading row: its title, the glossary, then one quiet line of facts about the rep. */
+.panel-heading:has(> .brief-meta) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.brief-meta {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 .task-panel > p {
   font-size: 16px;
@@ -2268,6 +2278,32 @@ footer {
 .result-list.is-stale .check-outcome {
   opacity: 0.55;
 }
+.checks-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* The practice tools share the drawer's top row, so results start right under it. */
+.checks-tools {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  padding: 0 16px;
+}
+.checks-tools .text-button {
+  min-height: var(--control-height);
+  font-size: 13px;
+}
+.checks-tools:empty {
+  display: none;
+}
+.checks-toggle[aria-expanded='true']:has(+ .checks-tools:not(:empty)) {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 4px;
+  width: auto;
+}
 .checks-toggle {
   display: flex;
   justify-content: space-between;
@@ -2367,17 +2403,6 @@ footer {
   margin-top: 14px;
   font-size: var(--type-meta);
 }
-.value-comparison {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-.value-comparison > div {
-  min-width: 0;
-}
-.value-comparison .diff-line {
-  background: var(--accent-soft);
-}
 /* Predict, then run: optional calls before a run, judged once after it. Practice only, never saved. */
 .call-overall {
   display: flex;
@@ -2442,23 +2467,6 @@ footer {
   background: var(--surface-2);
   color: var(--text);
   font-weight: 600;
-}
-/* A failed check's difference in one sentence, beside the marked line: words, never colour alone. */
-.result-list .value-difference {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 12px 0 4px;
-  padding: 8px 12px;
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-control);
-  background: var(--warning-soft);
-  color: var(--warning);
-  font-weight: 600;
-}
-.result-list .value-difference .ui-icon {
-  flex: none;
-  margin-top: 2px;
 }
 /* SQLite checks: expected and received rows as small tables on the desk. Differences carry words, not colour alone. */
 .sql-comparison {
@@ -3214,9 +3222,6 @@ dialog.preview-inline {
   .workspace-title {
     flex-basis: 100%;
   }
-  .workspace-category {
-    display: none;
-  }
   .workspace-actions {
     flex: 1 1 auto;
     justify-content: flex-end;
@@ -3445,17 +3450,13 @@ dialog.preview-inline {
   .workspace-actions {
     display: contents;
   }
-  /* Phone header: back link and tools on one row, the title on the next, then one quiet line of chips and save state. */
+  /* Phone header: back link and tools on one row, the title on the next, with the save state between them. */
   .workspace-header {
     gap: 6px;
   }
   .breadcrumb-link {
     order: 1;
     border-right: 0;
-  }
-  .workspace-actions > .reset-button {
-    order: 2;
-    margin-left: auto;
   }
   .workspace-options {
     order: 3;
@@ -3473,8 +3474,8 @@ dialog.preview-inline {
     padding-inline: 8px;
   }
   .workspace-actions .workspace-save-status {
-    order: 6;
-    flex: 1 1 auto;
+    order: 2;
+    flex: 1 1 0;
     font-size: var(--type-meta);
     text-align: right;
     white-space: nowrap;
@@ -3538,7 +3539,6 @@ dialog.preview-inline {
   .editor-top {
     padding: 8px 14px;
   }
-  .value-comparison,
   .sql-comparison-tables {
     grid-template-columns: minmax(0, 1fr);
   }

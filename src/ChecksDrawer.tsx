@@ -1,7 +1,7 @@
 import type { Rep } from './rep-types.ts'
 import { Button } from './Button'
-import { lazy, Suspense, useEffect, useState } from 'react'
-import type { Ref } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, Ref } from 'react'
 import { Icon } from './Icon'
 import { StatusChip } from './Layout'
 import { skillSummariesForRep } from './skill-index.ts'
@@ -125,10 +125,19 @@ export function ChecksDrawer({
   useEffect(() => {
     if (running) void loadCheckResults().catch(() => {})
   }, [running])
-  const firstFailed = surprisesFirst(shown?.filter(result => !result.passed) ?? [], verdict)[0]?.name ?? null
+  const failedNames = surprisesFirst(shown?.filter(result => !result.passed) ?? [], verdict).map(result => result.name)
+  const firstFailed = failedNames[0] ?? null
   const [openCase, setOpenCase] = useState<{ run: TestResult[] | null; name: string | null }>({ run: null, name: null })
   const openName = openCase.run === shown ? openCase.name : firstFailed
   const chooseCase = (name: string | null) => setOpenCase({ run: shown, name })
+  const details = useRef<HTMLDivElement>(null)
+  const [toolSlot, setToolSlot] = useState<HTMLElement | null>(null)
+  const nextFailed = () => {
+    chooseCase(failedNames[(failedNames.indexOf(openName ?? '') + 1) % failedNames.length])
+    requestAnimationFrame(() =>
+      details.current?.querySelector('.result-list details[open]')?.closest('li')?.scrollIntoView({ block: 'start' }),
+    )
+  }
   // The first all-green run of a never-completed rep this browser session says so, once. Runs are not stored, so the
   // claim is limited to the session: the reps it was shown for are a session preference, never part of a backup.
   const [firstGreen, setFirstGreen] = useState<{ repId: string; results: TestResult[] } | null>(null)
@@ -157,17 +166,20 @@ export function ChecksDrawer({
         event.currentTarget.querySelector<HTMLButtonElement>('.checks-toggle')?.focus()
       }}
     >
-      <button type="button" className="checks-toggle" aria-expanded={open} aria-controls="check-details" onClick={onToggle}>
-        <span>Checks</span>
-        <span>
-          {stale && <StatusChip>Out of date</StatusChip>}
-          {open && results && !running ? null : summary} <Icon name="chevron" />
-        </span>
-      </button>
-      <div id="check-details" hidden={!open}>
+      <div className="checks-head">
+        <button type="button" className="checks-toggle" aria-expanded={open} aria-controls="check-details" onClick={onToggle}>
+          <span>Checks</span>
+          <span>
+            {stale && <StatusChip>Out of date</StatusChip>}
+            {open && results && !running ? null : summary} <Icon name="chevron" />
+          </span>
+        </button>
+        <div ref={setToolSlot} className="checks-tools" />
+      </div>
+      <div id="check-details" ref={details} hidden={!open}>
         {open && !running && rep && code !== undefined && (
           <Suspense fallback={null}>
-            <CustomCases key={rep.id} rep={rep} code={code} checks={results ?? stale} />
+            <CustomCases key={rep.id} rep={rep} code={code} checks={results ?? stale} slot={toolSlot} />
           </Suspense>
         )}
         {running ? (
@@ -211,6 +223,7 @@ export function ChecksDrawer({
               <span>
                 <Icon name={allPassed ? 'check' : 'alert'} play={allPassed ? 'passed' : 'failed'} />
               </span>
+              <CheckMarks results={results} />
               <div>
                 <strong>
                   {probes
@@ -231,6 +244,11 @@ export function ChecksDrawer({
                 <Button variant="primary" className="checks-next" onClick={onExplain}>
                   Explain your solution
                   <Icon name="arrow" />
+                </Button>
+              )}
+              {failedNames.length > 1 && (
+                <Button className="checks-next" onClick={nextFailed}>
+                  Next failed check
                 </Button>
               )}
             </div>
@@ -312,6 +330,17 @@ export function ChecksDrawer({
   )
 }
 
+/** One mark per check, in the order they are written. The count beside it says the same in words. */
+function CheckMarks({ results }: { results: TestResult[] }) {
+  return (
+    <span className="check-marks" aria-hidden="true">
+      {results.map((result, index) => (
+        <i key={result.name} className={result.passed ? undefined : 'is-failed'} style={{ '--row': index } as CSSProperties} />
+      ))}
+    </span>
+  )
+}
+
 /** The run bar under the code column. Its height is measured to lay out the coding desk. */
 export function WorkspaceToolbar({
   ref,
@@ -320,6 +349,7 @@ export function WorkspaceToolbar({
   onRun,
   onStop,
   onResults,
+  resultsOpen,
 }: {
   ref: Ref<HTMLDivElement>
   run: CheckRun
@@ -327,13 +357,15 @@ export function WorkspaceToolbar({
   onRun: () => void
   onStop: () => void
   onResults: () => void
+  /** The drawer already shows the results, so the bar does not offer to. */
+  resultsOpen: boolean
 }) {
   const { results, staleResults, runError, running, loadingEngine } = run
   const stale = !running && !results && !runError && staleResults
   return (
     <div ref={ref} className="workspace-toolbar">
       <div className="workspace-toolbar-links">
-        {(results || runError || stale) && (
+        {!resultsOpen && (results || runError || stale) && (
           <button type="button" onClick={onResults}>
             {stale ? 'Last results' : results?.some(result => !result.passed) ? 'View failed checks' : 'Results'}
           </button>

@@ -32,7 +32,7 @@ test('an edit keeps the failing case as an out-of-date reference that never coun
 
 test('the first hint on an independent rep asks once and keeps focus in place', async ({ page }) => {
   await page.goto(route)
-  await expect(page.locator('.workspace-title')).toContainText('Independent')
+  await expect(page.locator('.brief-meta')).toContainText('Independent')
   await page.getByRole('button', { name: 'Reveal hint 1', exact: true }).click()
   const ask = page.getByRole('group', { name: 'Reveal hint 1?' })
   await expect(ask).toContainText('counts as guided practice')
