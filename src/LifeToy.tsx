@@ -32,7 +32,6 @@ export default function LifeToy({ history, openRep }: { history: PortableRecord[
             {missing.length ? `${lifeParts.length - missing.length} of ${lifeParts.length} parts built` : 'all parts built'}
           </p>
         </div>
-        <StatusChip tone="progress">Toy</StatusChip>
       </header>
       {missing.length ? <Parts found={found} openRep={openRep} /> : <Board sources={found as LifeSources} openRep={openRep} />}
     </article>
@@ -60,7 +59,7 @@ function Parts({ found, openRep }: { found: ReturnType<typeof lifeSources>; open
           </li>
         ))}
       </ol>
-      <Button variant="primary" onClick={() => openRep(next.id)}>
+      <Button onClick={() => openRep(next.id)}>
         Build {next.functionName}
         <Icon name="arrow" />
       </Button>

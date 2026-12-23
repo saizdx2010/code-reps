@@ -5,8 +5,7 @@ import { expectChecksFinished, pasteIntoOpenFile } from './helpers'
 
 test('the reservation project runs both TypeScript files against fresh SQLite after reload', async ({ page }) => {
   await page.goto('/#/projects')
-  const project = page.locator('.project-overview').filter({ hasText: 'A retry-safe seat reservation API' })
-  await project.locator('summary').first().press('Enter')
+  const project = page.getByRole('article', { name: 'A retry-safe seat reservation API' })
   await project.getByRole('listitem').filter({ hasText: 'Build the reservation API' }).getByRole('button').click()
   await expect(page).toHaveURL(/#\/practice\/project-seat-api$/)
   const run = page.getByRole('button', { name: 'Run checks', exact: true })

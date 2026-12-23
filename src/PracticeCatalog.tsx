@@ -336,6 +336,33 @@ export function PracticeCatalog(props: Props) {
           ) : (
             <EmptyState title={`Nothing in ${paneTitle} yet.`}>{statusEmpty[shelf] ?? 'Pick another topic.'}</EmptyState>
           )}
+          {shelf === shelves.start.id && !query && !narrowed && (
+            <section className="catalog-areas" aria-labelledby="catalog-areas-title">
+              <h3 id="catalog-areas-title">Or pick an area</h3>
+              <ul>
+                {catalogAreas.map(area => {
+                  const topics = order.filter(topic => catalogArea(topic) === area.title)
+                  const items = topics.flatMap(topicReps)
+                  if (!items.length) return null
+                  // An area opens at its first topic with a rep still to do.
+                  const first = topics.find(topic => done(topicReps(topic)) < topicReps(topic).length) ?? topics[0]
+                  return (
+                    <li key={area.title}>
+                      <button type="button" onClick={() => choose(first)}>
+                        <strong>{area.title}</strong>
+                        <small>
+                          {topics.length} {plural(topics.length, 'topic')} · {done(items)} of {items.length} done
+                        </small>
+                        <span className="topic-meter" aria-hidden="true">
+                          <span style={{ width: `${(done(items) / items.length) * 100}%` }} />
+                        </span>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
           {nextTopic && shown.length > 0 && (
             <button type="button" className="catalog-next-topic" onClick={() => choose(nextTopic)}>
               <span>Next topic</span>

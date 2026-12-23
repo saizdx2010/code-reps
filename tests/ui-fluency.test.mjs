@@ -243,7 +243,7 @@ test('local profiles isolate learning drafts, knowledge checks, notes and goal p
     assert.ok(round.endedAt)
     assert.equal(round.debrief, 'I need clearer assumptions next time.')
     await click('Projects')
-    const milestones = [...document.querySelectorAll('button')].filter(b => b.textContent === 'Open milestone')
+    const milestones = [...document.querySelectorAll('.project-milestones button')]
     await act(async () => {
       milestones[3].click()
       await new Promise(resolve => setTimeout(resolve, 30))

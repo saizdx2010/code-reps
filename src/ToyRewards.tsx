@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from './Button'
 import { Icon } from './Icon'
-import { StatusChip } from './Layout'
 import type { PortableRecord } from './portability'
-import { newlyLitPart, rewardProgress, stageReward, stageRewards } from './toy-rewards.ts'
+import { litParts, newlyLitPart, rewardProgress, stageReward, stageRewards } from './toy-rewards.ts'
 import type { StageReward } from './toy-rewards.ts'
 import type { TrailStage } from './trail-map'
 import { goToView } from './ui-navigation'
@@ -42,6 +41,7 @@ export function ToyCards({ history }: { history: PortableRecord[] }) {
 
 function ToyCard({ reward, history }: { reward: StageReward; history: PortableRecord[] }) {
   const progress = rewardProgress(reward, history)
+  const lit = litParts(reward, history)
   const id = `toy-card-${reward.toyId}`
   return (
     <article className="hub-panel toy-card" aria-labelledby={id}>
@@ -52,12 +52,20 @@ function ToyCard({ reward, history }: { reward: StageReward; history: PortableRe
             Runs on your code · {progress.lit} of {progress.total} parts lit
           </p>
         </div>
-        <StatusChip tone="progress">Toy</StatusChip>
       </header>
       <p>
         {reward.about} {progress.until ?? 'Every part is lit.'}
       </p>
-      <Button variant="primary" onClick={() => goToView(reward.toyId)}>
+      {/* One mark per part, as the trail draws its reps, with the part it stands for. */}
+      <ul className="toy-parts" aria-label={`Parts of ${reward.title}`}>
+        {reward.parts.map(part => (
+          <li key={part.id} data-lit={lit.has(part.id) || undefined}>
+            {part.label.charAt(0).toUpperCase() + part.label.slice(1)}
+            <span className="visually-hidden">{lit.has(part.id) ? ': lit' : ': not lit yet'}</span>
+          </li>
+        ))}
+      </ul>
+      <Button onClick={() => goToView(reward.toyId)}>
         Open {reward.title}
         <Icon name="arrow" />
       </Button>
